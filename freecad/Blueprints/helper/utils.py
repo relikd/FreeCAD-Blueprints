@@ -55,7 +55,7 @@ def open_in_file_manager(path: Path) -> None:
         args = [cmd, path] if path.is_dir() else [cmd, '-R', path]
     else:
         if cmd := shutil.which('xdg-open'):
-            args = [cmd, path.parent if path.is_dir() else path]
+            args = [cmd, path if path.is_dir() else path.parent]
 
     if args:
         # Audited: fixed arguments, resolved cmds (B603)
