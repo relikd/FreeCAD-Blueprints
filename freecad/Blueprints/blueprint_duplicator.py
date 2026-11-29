@@ -64,6 +64,9 @@ class BlueprintDuplicator:
         _copy_constraints(src, dst, shifter)
         _copy_expressions(src, dst, shifter, self.externalExpressions)
 
+        if axis and self.placement:
+            dst.moveGeometry(axis.origin, 1, self.placement, False)
+
         if self.allowRotate:
             # this changes existing constraints, be careful with cid references
             # `_constrain_origin` is unaffected but `name_to_id` may invalidate
