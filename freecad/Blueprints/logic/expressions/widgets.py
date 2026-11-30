@@ -58,6 +58,9 @@ def property_to_widget(obj: 'DocObj', prop: str) -> FieldOrValue:
         if type_id == 'App::PropertyPercent':
             w.setMinimum(0)
             w.setMaximum(100)
+        else:
+            w.setMinimum(-0x80000000)
+            w.setMaximum(0x7FFFFFFF)
 
     elif type_id == 'App::PropertyFloat':
         w = FCWidget('Gui::DoubleSpinBox')
