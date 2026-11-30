@@ -50,6 +50,8 @@ class BlueprintDuplicator:
 
     def copyTo(self, dst: 'Sketch', *, src: 'Sketch') -> None:
         ''' Copy a sketch from one document to another. '''
+        is_preview = self.externalExpressions.preview
+
         # where newly created geo ids start
         # used to group everything which was created by this process
         geoid_0, _cid_0 = dst.GeometryCount, dst.ConstraintCount
@@ -65,7 +67,8 @@ class BlueprintDuplicator:
         _copy_expressions(src, dst, shifter, self.externalExpressions)
 
         if axis and self.placement:
-            dst.recompute()  # needed for preview in another document
+            if is_preview:
+                dst.recompute()
             dst.moveGeometry(axis.origin, 1, self.placement, False)
 
         if self.allowRotate:
@@ -77,8 +80,10 @@ class BlueprintDuplicator:
             _constrain_origin(dst, GeoRef.S(axis.origin), self.constrainTo)
 
         # solve at the end should be sufficient as we dont manipulate geometry
-        dst.solve()
-        dst.recompute()  # needed for preview in another document
+        if is_preview:
+            dst.recompute()
+        else:
+            dst.solve()
 
 
 #################################################
