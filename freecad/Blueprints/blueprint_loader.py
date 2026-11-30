@@ -92,7 +92,7 @@ def _loadSketchFromDoc(doc: 'Document') -> 'Sketch|None':
 def reloadSketch(sketch: 'Sketch', *, hidden: bool = True) -> 'Sketch':
     ''' Reload sketch from disk. If `hidden`, reset focus to current doc. '''
     activeDoc = FreeCAD.ActiveDocument
-    sketch_id = sketch.ID
+    sketch_name = sketch.Name
     path = sketch.Document.FileName
     FreeCAD.closeDocument(sketch.Document.Name)
     if hidden:
@@ -101,4 +101,4 @@ def reloadSketch(sketch: 'Sketch', *, hidden: bool = True) -> 'Sketch':
             FreeCAD.setActiveDocument(activeDoc.Name)  # restore Focus
     else:
         doc = FreeCAD.openDocument(path)  # keep focus on new document
-    return doc.getObject(sketch_id)  # type: ignore[return-value]
+    return doc.getObject(sketch_name)  # type: ignore[return-value, arg-type]
