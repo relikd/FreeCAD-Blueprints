@@ -3,7 +3,7 @@ Map property field to user-facing widget input field.
 '''
 from ...helper.notify import Notify
 from ...helper.settings import Settings
-from ...gui.qt import QtWidgets, FCWidget
+from ...gui.qt import QtCore, QtWidgets, FCWidget
 
 from typing import TYPE_CHECKING, Callable
 
@@ -71,6 +71,7 @@ def property_to_widget(obj: 'DocObj', prop: str) -> FieldOrValue:
 
     elif type_id == 'App::PropertyEnumeration':
         w = QtWidgets.QComboBox()
+        w.setFocusPolicy(QtCore.Qt.FocusPolicy.StrongFocus)
         w.addItems(obj.getEnumerationsOfProperty(prop) or [])
         w.setSizeAdjustPolicy(QtWidgets.QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
         w.setMinimumContentsLength(20)
