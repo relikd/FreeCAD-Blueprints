@@ -26,6 +26,13 @@ If the file contains multiple sketches, a popup will ask you which sketch to loa
 See also [Creators Guide](doc/README-Creators.md).
 
 
+### Live preview
+
+<video width="100%" style="max-width: 1024px" src="doc/live-preview.mp4" controls></video>
+
+https://github.com/user-attachments/assets/36886e5c-626c-4495-ae38-1a7cb278868d
+
+
 ### Insert multiple copies
 
 <video width="100%" style="max-width: 1024px" src="doc/multi-insert.mp4" controls></video>
