@@ -12,6 +12,7 @@ from .events.mouse_click_listener import MouseClickListener, UserSelection
 from .events.mouse_cursor_listener import MouseCursorListener
 from .gui.sketcher_tool import BlueprintSketcherTool
 from .logic.detector import DetectedStats
+from .logic.sketcher.preview import SketchPreview
 from .blueprint_loader import reloadSketch
 
 from typing import TYPE_CHECKING
@@ -76,6 +77,9 @@ class BlueprintInserter:
         self.sketcher_tool = BlueprintSketcherTool(self)
         # allow user to toggle sketcher tool options with single-key hotkeys
         self.hotkeyd = HotkeyListener(view, self.sketcher_tool.on_hotkey)
+        # show live preview when inserting sketch
+        self.preview = SketchPreview(view, self.current)
+        self.rerender_preview()
 
     def close(
         self,
@@ -92,6 +96,7 @@ class BlueprintInserter:
         self.doc_monitor.stop()
         self.hotkeyd.stop()
         self.sketcher_tool.stop()
+        self.preview.stop()
         del self.cursor_monitor
         del self.click_monitor
         del self.action_monitor
@@ -99,6 +104,7 @@ class BlueprintInserter:
         del self.doc_monitor
         del self.hotkeyd
         del self.sketcher_tool
+        del self.preview
         if reopenInEditMode:
             new_sketch = reloadSketch(self.blueprint, hidden=False)
             if doc := FreeCADGui.ActiveDocument:
@@ -150,4 +156,28 @@ class BlueprintInserter:
 
         FreeCADGui.Selection.clearSelection()
         # TODO: Try to get rid of this. See note in definition.
+        self.blueprint = reloadSketch(self.blueprint)
+
+    def rerender_preview(self) -> None:
+        ''' Create temporary document and paste blueprint for rendering. '''
+        from .blueprint_duplicator import BlueprintDuplicator  # noqa: PLC0415
+        options = self.sketcher_tool.get_preview_state()
+        duplicator = BlueprintDuplicator(
+            FreeCAD.Vector(), None,
+            allowRotate=False,
+            shouldEquals=False,
+            namedEquals={},
+            externalExpressions=options.repl_expr,
+            detected=self.detected,
+        )
+
+        doc = FreeCAD.newDocument('_BlueprintPreview', hidden=True, temp=True)
+        preview = doc.addObject('Sketcher::SketchObject', 'Preview')
+        preview.Placement = self.current.Placement
+
+        duplicator.copyTo(preview, src=self.blueprint)
+
+        self.preview.render(preview)
+        FreeCAD.closeDocument(doc.Name)
+        # same as above, or else the first copy of multi-copy will loose expr
         self.blueprint = reloadSketch(self.blueprint)

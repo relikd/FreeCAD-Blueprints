@@ -24,4 +24,5 @@ mypy_path = [
 	"freecad/Blueprints",
 	"$STUBS_DIR/pyside6",
 	"$STUBS_DIR/freecad",
+	"$STUBS_DIR/pivy",
 ]

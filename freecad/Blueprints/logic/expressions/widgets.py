@@ -1,10 +1,11 @@
 '''
 Map property field to user-facing widget input field.
 '''
+from ...helper.notify import Notify
 from ...helper.settings import Settings
 from ...gui.qt import QtWidgets, FCWidget
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Callable
 
 if TYPE_CHECKING:
     from FreeCAD import DocumentObject as DocObj
@@ -130,3 +131,59 @@ def _escape_fc_string(txt: str) -> str:
     # But at least, FreeCAD wont crash if someone uses a ">".
     # There are probably other chars that need escaping too ...
     return '<<' + str(txt).replace('>', '\\>') + '>>'
+
+
+#################################################
+# Register on-change listener
+#################################################
+
+def bind_finish_edit(field: QtWidgets.QWidget, callback: Callable[[], None]) \
+        -> bool:
+    '''Install event callback to notify after form field value has changed.'''
+    if isinstance(field, QtWidgets.QLabel):
+        return False
+
+    if isinstance(field, QtWidgets.QComboBox):
+        field.activated.connect(callback)
+        return True
+
+    if isinstance(field, QtWidgets.QCheckBox):
+        field.stateChanged.connect(callback)
+        return True
+
+    if isinstance(field, (
+        QtWidgets.QLineEdit,
+        QtWidgets.QSpinBox,
+        QtWidgets.QDoubleSpinBox,
+        QtWidgets.QAbstractSpinBox,
+    )):
+        field.editingFinished.connect(callback)
+        return True
+
+    cls = str(field.metaObject().className())
+    if cls == 'Gui::FileChooser':
+        field.fileNameSelected.connect(callback)  # type: ignore[attr-defined]
+        return True
+
+    Notify.Log.err(f'Could not bind on-change event for form field {cls}')
+    return False
+
+
+def focus_and_select(widget: QtWidgets.QWidget) -> None:
+    '''
+    After opening and closing a document, the current field looses focus.
+    This will reset the focus and select all text in the input field.
+    '''
+    widget.setFocus()
+
+    if isinstance(widget, QtWidgets.QCheckBox):
+        return
+    if isinstance(widget, (
+        QtWidgets.QComboBox,
+        QtWidgets.QSpinBox,
+        QtWidgets.QDoubleSpinBox,
+        QtWidgets.QAbstractSpinBox,
+    )):
+        widget = widget.lineEdit()
+    if isinstance(widget, QtWidgets.QLineEdit):  # also Gui::FileChooser
+        widget.selectAll()

@@ -92,6 +92,9 @@ class BlueprintSketcherTool(SketcherTool):
         dimensions.setAlignment(QtCore.Qt.AlignmentFlag.AlignCenter)
 
         form, self.expr_fields = make_form_fields(inserter.detected.expr, dst)
+        # update preview on field change
+        for row in self.expr_fields:
+            row.on_change = inserter.rerender_preview
 
         layout = QtWidgets.QVBoxLayout(self)
         if form.rowCount() > 0:
@@ -128,6 +131,14 @@ class BlueprintSketcherTool(SketcherTool):
             equal_named=self.equal_named.isChecked(),
             repl_expr=ExprReplacer(self.expr_fields, self.inserter.current,
                                    resolve=self.eval_expr.isChecked()),
+        )
+
+    def get_preview_state(self) -> State:
+        return State(
+            rotation=False,
+            equal_named=False,
+            repl_expr=ExprReplacer(self.expr_fields, self.inserter.current,
+                                   preview=True),
         )
 
     def on_edit_sketch(self) -> None:

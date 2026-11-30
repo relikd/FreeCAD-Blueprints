@@ -20,15 +20,24 @@ class Val(NamedTuple):
 
 class ExprReplacer(dict[str, Val]):
     def __init__(
-        self, fields: list['UserExprField'], dst: 'Sketch', *, resolve: bool,
+        self, fields: list['UserExprField'], dst: 'Sketch',
+        *, resolve: bool = False, preview: bool = False,
     ):
-        '''Read back user provided values (either expression or raw value).'''
+        '''
+        Read back user provided values (either expression or raw value).
+
+        resolve: resolves mostly everything except user-provided expr.
+        preview: force resolve even user-provided (for sketch preview)
+        '''
+        self.preview = preview
         self.__resolve = resolve
         self.__lists: list[list[float]] = []
         if fields:
             engine = dict(dst.ExpressionEngine)
             for x in fields:
-                if exp := engine.get(x.bind_key):
+                # Preview needs all expressions to be resolved.
+                # VarSet and sketch properties arent accessible from new doc.
+                if not preview and (exp := engine.get(x.bind_key)):
                     self[x.key] = Val(exp, True)
                     continue
 

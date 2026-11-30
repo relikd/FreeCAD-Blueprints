@@ -73,6 +73,9 @@ class Settings:
         @staticmethod
         def line_color() -> 'Color':
             ''' Normal geometry line color. '''
+            # CreateLineColor: when drawing new geometry
+            # EditedEdgeColor: while in edit mode
+            # SketchEdgeColor: outside of edit mode
             return as_color(_cfg('View').GetUnsigned('CreateLineColor'))
 
     class Units:
@@ -80,6 +83,15 @@ class Settings:
         def decimals() -> int:
             ''' Number of decimals (default: 2). '''
             return _cfg('Units').GetInt('Decimals', 2)
+
+    class Sketcher:
+        @staticmethod
+        def edgeWidth() -> int:
+            return _cfg('Mod/Sketcher/View').GetInt('EdgeWidth', 2)
+
+        @staticmethod
+        def edgePattern() -> int:
+            return _cfg('Mod/Sketcher/View').GetInt('EdgePattern', 0xFFFF)
 
 
 #################################################

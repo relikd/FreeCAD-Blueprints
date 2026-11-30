@@ -65,6 +65,7 @@ class BlueprintDuplicator:
         _copy_expressions(src, dst, shifter, self.externalExpressions)
 
         if axis and self.placement:
+            dst.recompute()  # needed for preview in another document
             dst.moveGeometry(axis.origin, 1, self.placement, False)
 
         if self.allowRotate:
@@ -72,11 +73,12 @@ class BlueprintDuplicator:
             # `_constrain_origin` is unaffected but `name_to_id` may invalidate
             dst.removeAxesAlignment(list(range(geoid_0, dst.GeometryCount)))
 
-        # solve at the end should be sufficient as we dont manipulate geometry
-        dst.solve()
-
         if axis and self.constrainTo:
             _constrain_origin(dst, GeoRef.S(axis.origin), self.constrainTo)
+
+        # solve at the end should be sufficient as we dont manipulate geometry
+        dst.solve()
+        dst.recompute()  # needed for preview in another document
 
 
 #################################################
@@ -281,7 +283,7 @@ def _copy_expressions(
             # first reindex, then replace external expressions
             resolve, new_expr = repl_expr.apply(shiftr.reindex(expr_str))
             dst.setExpression(new_name, new_expr)
-            if resolve:
+            if resolve and not repl_expr.preview:
                 # Even though we reset it immediately after setting it,
                 # the computed value is persisted as non-computed value.
                 dst.setExpression(new_name, None)

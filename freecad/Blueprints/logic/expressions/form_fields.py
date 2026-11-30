@@ -7,9 +7,12 @@ import FreeCAD
 import FreeCADGui
 
 from ...gui.qt import QtWidgets
-from .widgets import FieldOrValue, property_to_widget
+from .widgets import (
+    FieldOrValue, property_to_widget, widget_to_value, bind_finish_edit,
+    focus_and_select,
+)
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Callable
 
 if TYPE_CHECKING:
     from Sketcher import SketchObject as Sketch
@@ -25,12 +28,28 @@ class UserExprField:
     type_id: str
     bind_key: str
     field_or_value: FieldOrValue
+    on_change: Callable[[], None] | None
 
     def __init__(self, expref: 'DetectedExpr', index: int):
         self.key = expref.key
         self.type_id = expref.type_id
         self.bind_key = PRFX + str(index)
         self.field_or_value = property_to_widget(expref.obj, expref.prop)
+        if field := self.field_or_value[0]:
+            if bind_finish_edit(field, self.did_change):
+                field.setProperty('_lastValue', widget_to_value(field))
+
+    def did_change(self) -> None:
+        if self.on_change and (field := self.field_or_value[0]):
+            current = widget_to_value(field)
+            if current == field.property('_lastValue'):
+                return
+            field.setProperty('_lastValue', current)
+            focused = QtWidgets.QApplication.focusWidget()
+            self.on_change()
+            if focused:
+                # only for v26.3, not needed in v1.1 (issue #34722)
+                focus_and_select(focused)
 
     def meta_tooltip(self) -> str:
         return f'type: {self.type_id}\nkey: {self.key}'
