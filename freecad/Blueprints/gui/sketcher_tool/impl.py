@@ -1,10 +1,8 @@
 from dataclasses import dataclass
 from pathlib import Path
 
-from ...helper.utils import readable_length
 from ...logic.expressions import make_form_fields, ExprReplacer
-from ..qt import QtCore, QtWidgets, Icon, ElidedButton, OpenFileLocationAction
-from ..thumbnail import sketch_thumbnail
+from ..qt import QtWidgets, Icon, ElidedButton, OpenFileLocationAction
 from .base import SketcherTool
 
 from typing import TYPE_CHECKING
@@ -82,15 +80,6 @@ class BlueprintSketcherTool(SketcherTool):
             eval_expr.setToolTip(
                 'Disabled: Blueprint does not contain any expressions.')
 
-        thumbnail, dim_w, dim_h = sketch_thumbnail(src, 512, 256)
-        img_preview = QtWidgets.QLabel()
-        img_preview.setPixmap(thumbnail)
-        img_preview.setAlignment(QtCore.Qt.AlignmentFlag.AlignCenter)
-
-        dimensions = QtWidgets.QLabel(
-            f'({readable_length(dim_w)} x {readable_length(dim_h)})')
-        dimensions.setAlignment(QtCore.Qt.AlignmentFlag.AlignCenter)
-
         form, self.expr_fields = make_form_fields(inserter.detected.expr, dst)
         # update preview on field change
         for row in self.expr_fields:
@@ -104,8 +93,6 @@ class BlueprintSketcherTool(SketcherTool):
         layout.addWidget(equal_named)
         layout.addWidget(rotation)
         layout.addLayout(fileinfo)
-        layout.addWidget(img_preview)
-        layout.addWidget(dimensions)
 
     def stop(self) -> None:
         for field in self.expr_fields:
