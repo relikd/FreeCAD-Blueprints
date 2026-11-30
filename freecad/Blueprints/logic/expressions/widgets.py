@@ -1,6 +1,7 @@
 '''
 Map property field to user-facing widget input field.
 '''
+from ...events.return_listener import AcceptWithReturn
 from ...helper.notify import Notify
 from ...helper.settings import Settings
 from ...gui.qt import QtCore, QtWidgets, FCWidget
@@ -100,6 +101,7 @@ def property_to_widget(obj: 'DocObj', prop: str) -> FieldOrValue:
 
     # copy tooltip from property
     w.setToolTip(obj.getDocumentationOfProperty(prop).strip())
+    AcceptWithReturn.intercept(w)
     return w, None
 
 
