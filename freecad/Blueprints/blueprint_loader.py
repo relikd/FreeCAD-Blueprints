@@ -23,9 +23,6 @@ def chooseBlueprint(prev_doc: 'Document|None') -> 'Sketch|None':
     '''
     if path := open_blueprint_browser():
         if sketch := _loadSketchAtPath(str(path), prev_doc):
-            # cleanup old backup files (they are created on blueprint editing)
-            for bak in path.parent.glob(path.stem + '.*.FCBak'):
-                bak.unlink(missing_ok=True)
             return sketch
     return None
 

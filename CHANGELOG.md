@@ -5,6 +5,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project does adhere to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 
+## [1.1.1] - 2026-12-04
+Fixed:
+- Don't auto-delete backup files on template open.
+
+
 ## [1.1.0] - 2026-11-30
 Added:
 - Live preview (follows mouse cursor)
@@ -29,6 +34,7 @@ Fixed:
 - Initial release - first prototype
 
 
+[1.1.1]: https://github.com/relikd/FreeCAD-Blueprints/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/relikd/FreeCAD-Blueprints/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/relikd/FreeCAD-Blueprints/compare/v0.9.0...v1.0.0
 [0.9.0]: https://github.com/relikd/FreeCAD-Blueprints/tree/v0.9.0
