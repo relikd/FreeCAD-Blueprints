@@ -1,7 +1,12 @@
+from typing import TYPE_CHECKING
+
 from ...helper.settings import Settings
 from ..qt import Buttons, QtWidgets, SearchBar, SyncedCheckbox
 from .entry import DataItem
 from .list_view import ListView
+
+if TYPE_CHECKING:
+    from Sketcher import SketchObject as Sketch
 
 
 class Window(QtWidgets.QDialog):
@@ -59,3 +64,17 @@ class Window(QtWidgets.QDialog):
     def get_selected(self) -> 'DataItem|None':
         '''Return selection (if any).'''
         return self.list_view.get_selected()
+
+
+def open_sketch_chooser(sketches: 'list[Sketch]') -> 'Sketch|None':
+    if not sketches:
+        return None
+
+    dialog = Window(list(map(DataItem, enumerate(sketches))))
+
+    if dialog.exec() == QtWidgets.QDialog.DialogCode.Accepted:
+        if selected := dialog.get_selected():
+            dialog.deleteLater()
+            return sketches[selected.index]
+    dialog.deleteLater()
+    return None
