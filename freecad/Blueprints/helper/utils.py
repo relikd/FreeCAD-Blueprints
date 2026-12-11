@@ -85,8 +85,7 @@ def default_props(*doc_types: str) -> list[set[str]]:
         doc = FreeCAD.newDocument(hidden=True, temp=True)
         rv = [set(doc.addObject(x).PropertiesList) for x in remaining]
         FreeCAD.closeDocument(doc.Name)
-        for k, v in zip(remaining, rv):
-            _DEFAULT_PROPS_CACHE[k] = v
+        _DEFAULT_PROPS_CACHE.update(dict(zip(remaining, rv, strict=True)))
 
     # cache results so we don't create new documents on each blueprint load
     return [_DEFAULT_PROPS_CACHE[x] for x in doc_types]
