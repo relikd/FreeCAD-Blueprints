@@ -26,3 +26,40 @@ mypy_path = [
 	"$STUBS_DIR/freecad",
 	"$STUBS_DIR/pivy",
 ]
+
+[tool.ruff]
+line-length = 80
+target-version = "py311"
+
+[tool.ruff.format]
+quote-style = "single"
+
+[tool.ruff.lint]
+# Enable preview rules.
+preview = true
+# Allow fix for all enabled rules (when `--fix`) is provided.
+fixable = ["ALL"]
+select = ["ALL"]
+# Refer to https://docs.astral.sh/ruff/rules/
+ignore = [
+  "ANN204", # return type for __init__
+  "CPY001", # missing-copyright-notice
+  "D10", # missing doc-strings
+  "D200", # unnecessary-multiline-docstring
+  "D205", # missing-blank-line-after-summary
+  "D212", # multi-line-summary-first-line
+  "D300", # triple-single-quotes
+  "D413", # missing-blank-line-after-last-docstring-section
+  "DOC201", # require docstring return type
+  "DOC402", # require docstring yield type
+  "FBT003", # boolean-positional-value-in-call (C-Api requires exact naming)
+  "N802", # invalid-function-name (C-Api requires exact naming)
+  "N999", # invalid-module-name (Camel-case module naming)
+  "PLR6301", # no-self-use (C-Api requires exact naming)
+  "Q00", # bad quotes
+  "RUF105", # noqa-comments
+  "SIM102", # collapsible-if
+  "TD002", # missing-todo-author
+  "TD003", # missing-todo-link
+  "TID252", # relative-imports
+]
