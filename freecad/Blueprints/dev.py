@@ -1,11 +1,11 @@
 '''
-Internal DEV helpers
+Internal DEV helpers.
 '''
 from PySide6 import QtCore, QtWidgets
 
 
 def _l(*args: object) -> None:
-    ''' Convenience logger during development. '''
+    '''DEV ONLY: Convenience logger during development.'''
     from .helper.notify import Notify  # noqa: PLC0415
     Notify.Log.err(' '.join(str(x) for x in args))
 
@@ -14,7 +14,7 @@ IGNORED_PROPS = {'class', '_q_styleSheetWidgetFont', '_PySideInvalidatePtr'}
 
 
 def _qt_dump(obj: 'QtCore.QObject|None', indent: str = '') -> str:
-    ''' Dump whole Qt tree for widget. '''
+    '''DEV ONLY: Dump whole Qt tree for widget.'''
     if not obj:
         return ''
     rv = f'\n{indent}{type(obj).__name__} name="{obj.objectName()}" '

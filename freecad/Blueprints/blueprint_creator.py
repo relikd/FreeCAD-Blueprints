@@ -1,24 +1,26 @@
 '''
 Code related to creating a new blueprint from scratch (or selection).
 '''
-import FreeCAD
+from typing import TYPE_CHECKING
+
 import FreeCADGui
 
+import FreeCAD
+
+from .gui.qt import QtCore, QtWidgets
 from .helper.settings import Settings
 from .logic.sketcher.georef import GeoId
 from .logic.sketcher.selection import UserSelection
-from .gui.qt import QtCore, QtWidgets
-
-from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from Sketcher import SketchObject as Sketch
+
     from .logic.sketcher.selection import GeoSelection
 
 
 def create_blueprint(*, from_selection: bool = False) -> None:
     '''
-    Opens a popup to ask user for a document name (inside of user collection
+    Open a popup to ask user for a document name (inside of user collection
     dir). Then, creates a new document with an empty or pre-populated sketch.
     Nothing happens if the dialog is aborted.
     '''
@@ -28,7 +30,7 @@ def create_blueprint(*, from_selection: bool = False) -> None:
 
 
 def create_sketch() -> 'Sketch|None':
-    ''' Ask user for filename, then create a document with an empty sketch. '''
+    '''Ask user for filename, then create a document with an empty sketch.'''
     # TODO: It'd be nice if we could postpone this dialog after user editing.
     #       But then user wouldn't know where to save the document.
     #       Ideally, provide a root folder for the future save dialog.
@@ -55,7 +57,7 @@ def create_sketch() -> 'Sketch|None':
 
 
 def create_from_selection() -> None:
-    ''' Get currently selected geometry and copy over to new sketch. '''
+    '''Get currently selected geometry and copy over to new sketch.'''
     # before `create_sketch` or else, selection will be lost.
     selection = list(UserSelection.geometries())
     if not selection:
@@ -78,7 +80,6 @@ def create_from_selection() -> None:
 #################################################
 
 def _copy_geometry(sel: list['GeoSelection'], dst: 'Sketch') -> dict[int, int]:
-    ''' Helper method to copy geometry. '''
     uniq = set()
     geo_objs, old_geo_ids = [], []
     for sk, geo in sel:
@@ -90,7 +91,7 @@ def _copy_geometry(sel: list['GeoSelection'], dst: 'Sketch') -> dict[int, int]:
                 geo_objs.append(sk.ExternalGeo[-gid - 1])
             else:
                 geo_objs.append(sk.Geometry[gid])
-    rv = dict(zip(old_geo_ids, dst.addGeometry(geo_objs)))
+    rv = dict(zip(old_geo_ids, dst.addGeometry(geo_objs), strict=True))
     # allow axis refs (+ `Undef` for easier compare in `_copy_constraints`)
     rv.update({x: x for x in
         (GeoId.RtPnt, GeoId.HAxis, GeoId.VAxis, GeoId.Undef)})
@@ -99,7 +100,6 @@ def _copy_geometry(sel: list['GeoSelection'], dst: 'Sketch') -> dict[int, int]:
 
 def _copy_constraints(src: 'Sketch', dst: 'Sketch', g_map: dict[int, int]) \
         -> None:
-    ''' Helper method to copy constraints. '''
     con_list = []
     for con in src.Constraints:
         if con.First in g_map and con.Second in g_map and con.Third in g_map:

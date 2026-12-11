@@ -2,20 +2,20 @@
 Read back user-provided form fields and replace existing expressions.
 '''
 import re
+from typing import TYPE_CHECKING, NamedTuple
 
 from ..detector.expressions import rx_var_xpath
 from .widgets import widget_to_value
 
-from typing import TYPE_CHECKING, NamedTuple
-
 if TYPE_CHECKING:
     from Sketcher import SketchObject as Sketch
+
     from .form_fields import UserExprField
 
 
 class Val(NamedTuple):
     value: str
-    is_expr: bool
+    is_expr: bool = False
 
 
 class ExprReplacer(dict[str, Val]):
@@ -38,16 +38,16 @@ class ExprReplacer(dict[str, Val]):
                 # Preview needs all expressions to be resolved.
                 # VarSet and sketch properties arent accessible from new doc.
                 if not preview and (exp := engine.get(x.bind_key)):
-                    self[x.key] = Val(exp, True)
+                    self[x.key] = Val(exp, is_expr=True)
                     continue
 
                 field, value = x.field_or_value
                 if field and (val := widget_to_value(field)):
-                    self[x.key] = Val(val, False)
+                    self[x.key] = Val(val)
                 elif value:
                     # store raw list in attribute to be referenced later
                     # see `apply()` below.
-                    self[x.key] = Val(f'__list.{len(self.__lists)}', False)
+                    self[x.key] = Val(f'__list.{len(self.__lists)}')
                     self.__lists.append(value)
 
     def apply(self, expr: str) -> tuple[bool, str]:

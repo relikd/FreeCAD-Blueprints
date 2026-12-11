@@ -1,9 +1,8 @@
 from dataclasses import dataclass
+from typing import TYPE_CHECKING
 
 from ..pixmap_cache import PixmapFactory
 from ..thumbnail import sketch_thumbnail
-
-from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from Sketcher import SketchObject as Sketch

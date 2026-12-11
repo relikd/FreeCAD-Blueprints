@@ -1,11 +1,10 @@
 from dataclasses import dataclass
 from pathlib import Path
-
-from ...logic.expressions import make_form_fields, ExprReplacer
-from ..qt import QtWidgets, Icon, ElidedButton, OpenFileLocationAction
-from .base import SketcherTool
-
 from typing import TYPE_CHECKING
+
+from ...logic.expressions import ExprReplacer, make_form_fields
+from ..qt import ElidedButton, Icon, OpenFileLocationAction, QtWidgets
+from .base import SketcherTool
 
 if TYPE_CHECKING:
     from ...blueprint_inserter import BlueprintInserter
@@ -129,4 +128,4 @@ class BlueprintSketcherTool(SketcherTool):
         )
 
     def on_edit_sketch(self) -> None:
-        self.inserter.close(reopenInEditMode=True)
+        self.inserter.close(reopen_in_edit_mode=True)

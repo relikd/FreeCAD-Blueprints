@@ -1,5 +1,5 @@
 from ...helper.settings import Settings
-from ..qt import QtWidgets, Buttons, SearchBar, SyncedCheckbox
+from ..qt import Buttons, QtWidgets, SearchBar, SyncedCheckbox
 from .entry import DataItem
 from .list_view import ListView
 
@@ -44,11 +44,11 @@ class Window(QtWidgets.QDialog):
         list_view.filter.setOptions(desc=chk.isChecked())
 
     def save_settings(self, _: int) -> None:
-        ''' Persist window size in settings. '''
+        '''Persist window size in settings.'''
         Settings.setWinSize('SketchChoice', self)
 
     def on_up_down(self, up: bool) -> None:  # noqa: FBT001
-        ''' React to up-down arrow keys. '''
+        '''React to up-down arrow keys.'''
         idx = self.list_view.currentIndex()
         model = self.list_view.model()
         idx = model.index(idx.row() + (-1 if up else 1), idx.column())
@@ -57,5 +57,5 @@ class Window(QtWidgets.QDialog):
             self.list_view.scrollTo(idx)
 
     def get_selected(self) -> 'DataItem|None':
-        ''' Return selection (if any). '''
+        '''Return selection (if any).'''
         return self.list_view.get_selected()

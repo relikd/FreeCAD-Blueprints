@@ -1,7 +1,7 @@
+from typing import TYPE_CHECKING
+
 from ..qt import QtCore, QtWidgets
 from .entry_view import EntryView
-
-from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from .entry import DataItem
@@ -49,11 +49,11 @@ class ListView(QtWidgets.QListView):
         self.clearSelection()
 
     def on_selection_changed(self, current: 'QIndex', _: None) -> None:
-        ''' Auto-enable Ok button on valid selection. '''
+        '''Auto-enable Ok button on valid selection.'''
         self.validated.emit(current.isValid())
 
     def get_selected(self) -> 'DataItem|None':
-        ''' Return data entry of currently selected row. '''
+        '''Return data entry of currently selected row.'''
         return get_item(self.currentIndex())
 
 

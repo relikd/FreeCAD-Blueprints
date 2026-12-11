@@ -1,20 +1,22 @@
 '''
 Code related to blueprint/sketch previewing (follows mouse movements).
 '''
-import FreeCAD
+from typing import TYPE_CHECKING
+
 from pivy import coin
+
+import FreeCAD
 
 from ...helper.settings import Settings
 
-from typing import TYPE_CHECKING
-
 if TYPE_CHECKING:
-    from FreeCADGui import _View3DInventor, _View3DEventInfo
+    from FreeCADGui import _View3DEventInfo, _View3DInventor
     from Sketcher import SketchObject as Sketch
 
 
 class SketchPreview:
-    ''' Monitor mouse moves and place coin preview accordingly. '''
+    '''Monitor mouse moves and place coin preview accordingly.'''
+
     def __init__(
         self,
         view: '_View3DInventor',
@@ -29,7 +31,7 @@ class SketchPreview:
         )
 
     def stop(self) -> None:
-        ''' Stop all events and callbacks. Cleanup attrs. Single use! '''
+        '''Single use! Stop all events and callbacks. Cleanup attrs.'''
         self.view.removeEventCallback('SoLocation2Event', self.callback_id)
         self._stop_render()
         del self.callback_id
@@ -55,12 +57,12 @@ class SketchPreview:
         self.move(self.pt)
 
     def move(self, pt: 'FreeCAD.Vector') -> None:
-        ''' Move coin graph to current mouse position. '''
+        '''Move coin graph to current mouse position.'''
         d = self.view.getCameraOrientation().multVec(FreeCAD.Vector(0, 0, -1))
         pl = self.sketch.Placement
         normal = pl.Rotation.multVec(FreeCAD.Vector(0, 0, 1))
         denom = normal.dot(d)
-        if abs(denom) > 1e-9:
+        if abs(denom) > 1e-9:  # noqa: PLR2004
             t = normal.dot(pl.Base - pt) / denom
             offset = (pt + d * t).sub(pl.Base)
             self.translation.translation.setValue(offset.x, offset.y, offset.z)
@@ -68,7 +70,7 @@ class SketchPreview:
 
 def _render_sketch(sketch: 'Sketch|None') \
         -> tuple[coin.SoSeparator, coin.SoTranslation]:
-    ''' Tesselate and transfer sketch geometry to coin graph. '''
+    '''Tesselate and transfer sketch geometry to coin graph.'''
     points = []
     counts = []
 
@@ -80,7 +82,7 @@ def _render_sketch(sketch: 'Sketch|None') \
 
         for edge in sketch.Shape.Edges:
             edge_points = edge.discretize(Deflection=deflection)
-            if len(edge_points) >= 2:
+            if len(edge_points) >= 2:  # noqa: PLR2004
                 points.extend([[p.x, p.y, p.z] for p in edge_points])
                 counts.append(len(edge_points))
 

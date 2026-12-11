@@ -1,8 +1,8 @@
+from typing import TYPE_CHECKING
+
 from ..qt import QtWidgets
 from .entry import DataItem
 from .window import Window
-
-from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from Sketcher import SketchObject as Sketch

@@ -1,11 +1,11 @@
 '''
 Code related to triggering ESC hotkey.
 '''
+from collections.abc import Callable
+
 import FreeCADGui
+
 from ..gui.qt import QtCore, QtGui, QtWidgets
-
-from typing import Callable
-
 
 # the correct way would be to use:
 #   ViewProviderSketch::activateHandler + ViewProviderSketch::keyPressed
@@ -14,22 +14,25 @@ from typing import Callable
 
 # TODO: fix issue: ESC in settings will abort / quit blueprint inserter
 
+
 class EscListener(QtCore.QObject):
     '''
     Intercept ESC key and forward to `on_esc` callback.
     Return `True` to stop event propagation (aka. prevent other ESC triggers).
     '''
+
     def __init__(self, on_esc: Callable[[], bool]):
         super().__init__()
         app = QtWidgets.QApplication.instance()
         if not app:
-            raise RuntimeError('Missing Qt application.')
+            msg = 'Missing Qt application.'
+            raise RuntimeError(msg)
         self.app = app
         self.callback = on_esc
         app.installEventFilter(self)
 
     def stop(self) -> None:
-        ''' Cleanup event listener. Single use! '''
+        '''Single use! Cleanup event listener.'''
         self.app.removeEventFilter(self)
         del self.callback
         del self.app

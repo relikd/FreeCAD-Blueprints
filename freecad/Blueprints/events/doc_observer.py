@@ -2,11 +2,11 @@
 Code related to observing a document for changes (edit mode enter / exit).
 Convenience wrapper for `FreeCADGui.addDocumentObserver`.
 '''
+from collections.abc import Callable
 from dataclasses import dataclass
+from typing import TYPE_CHECKING
 
 import FreeCADGui
-
-from typing import TYPE_CHECKING, Callable
 
 if TYPE_CHECKING:
     from PartDesignGui import ViewProvider
@@ -20,8 +20,8 @@ class DocObserver:
     Currently constrained on sketch objects.
     '''
 
-    onEditStart: Callable[[], None] | None = None
-    onEditEnd: Callable[[], None] | None = None
+    on_edit_start: Callable[[], None] | None = None
+    on_edit_end: Callable[[], None] | None = None
 
     def __post_init__(self) -> None:
         FreeCADGui.addDocumentObserver(self)
@@ -30,14 +30,14 @@ class DocObserver:
         FreeCADGui.removeDocumentObserver(self)
 
     def slotInEdit(self, vp: 'ViewProvider') -> None:
-        ''' New editing session has started. '''
-        if self.onEditStart:
-            if_sketch(vp, self.onEditStart)
+        '''On editing session started.'''
+        if self.on_edit_start:
+            if_sketch(vp, self.on_edit_start)
 
     def slotResetEdit(self, vp: 'ViewProvider') -> None:
-        ''' Editing session has ended. '''
-        if self.onEditEnd:
-            if_sketch(vp, self.onEditEnd)
+        '''On editing session has ended.'''
+        if self.on_edit_end:
+            if_sketch(vp, self.on_edit_end)
 
 
 def if_sketch(vp: 'ViewProvider', callback: Callable[[], None]) -> None:

@@ -2,12 +2,11 @@
 Initial detector (run once on blueprint load).
 '''
 from dataclasses import dataclass
-
-from .axis import detect_axis, ReferencedAxis
-from .constraints import detect_constraints, DetectedConstraints
-from .expressions import detect_external, DetectedExpr
-
 from typing import TYPE_CHECKING
+
+from .axis import ReferencedAxis, detect_axis
+from .constraints import DetectedConstraints, detect_constraints
+from .expressions import DetectedExpr, detect_external
 
 if TYPE_CHECKING:
     from Sketcher import SketchObject as Sketch

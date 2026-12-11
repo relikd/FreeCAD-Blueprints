@@ -1,11 +1,11 @@
-from ..qt import QtCore, QtWidgets, Icon
-from .entry import Node
-
 from typing import TYPE_CHECKING, Any
 
+from ..qt import Icon, QtCore, QtWidgets
+from .entry import Node
+
 if TYPE_CHECKING:
-    from pathlib import Path
     from collections.abc import Iterator
+    from pathlib import Path
     QIndex = QtCore.QModelIndex | QtCore.QPersistentModelIndex
 
 
@@ -25,15 +25,15 @@ class TreeView(QtWidgets.QTreeView):
         return self.model()  # type: ignore[return-value]
 
     def on_selection_changed(self) -> None:
-        ''' Auto-enable Ok button on valid selection. '''
+        '''Auto-enable Ok button on valid selection.'''
         self.validated.emit(bool(self.get_selected()))
 
     def on_expand_toggle(self, index: 'QIndex') -> None:
-        ''' Update Node on expand change. '''
+        '''Update Node on expand change.'''
         self.filter.get_node(index).expanded = self.isExpanded(index)
 
     def apply_filter(self, text: str) -> None:
-        ''' Filter entries on search query change. '''
+        '''Filter entries on search query change.'''
         # save current selection, then apply filter
         prev_sel = self.selectedIndexes()
         sel = self.filter.mapToSource(prev_sel[0]) if prev_sel else None
@@ -59,12 +59,12 @@ class TreeView(QtWidgets.QTreeView):
             QtCore.QItemSelectionModel.SelectionFlag.ClearAndSelect,
         )
 
-    def get_selected(self, *, allowDir: bool = False) -> 'Path|None':
-        ''' Return current selection if Node is a file item. '''
+    def get_selected(self, *, allow_dir: bool = False) -> 'Path|None':
+        '''Return current selection if Node is a file item.'''
         if items := self.selectedIndexes():
             path = self.filter.get_node(items[0]).path
             # file may not exist if someone deleted while GUI was open
-            if path.exists() and (not path.is_dir() or allowDir):
+            if path.exists() and (not path.is_dir() or allow_dir):
                 return path
         return None
 
@@ -133,18 +133,18 @@ class TreeFilter(QtCore.QSortFilterProxyModel):
         self.setFilterFixedString(query)
 
     def get_node(self, index: 'QIndex') -> Node:
-        ''' Input is a filter index. '''
+        '''Input is a filter index.'''
         return self.mapToSource(index).internalPointer()  # type: ignore[no-any-return]
 
     def first_leaf(self) -> QtCore.QModelIndex:
-        ''' Returns first (nested) non-dir entry. '''
+        '''Return first (nested) non-dir entry.'''
         index = QtCore.QModelIndex()
         while self.rowCount(index) > 0:
             index = self.index(0, 0, index)
         return index
 
     def iter_expandable(self) -> 'Iterator[QtCore.QModelIndex]':
-        ''' Yields all "dir" nodes which are expandable / collapsible. '''
+        '''Yield all "dir" nodes which are expandable / collapsible.'''
         queue = [QtCore.QModelIndex()]
         while queue:
             index = queue.pop()
@@ -155,7 +155,7 @@ class TreeFilter(QtCore.QSortFilterProxyModel):
                 queue.extend(self.index(row, 0, index) for row in range(count))
 
     def filterAcceptsRow(self, row: int, parent: 'QIndex') -> bool:
-        ''' Input is a source index. '''
+        '''Input is a source index.'''
         node: Node = self.sourceModel().index(row, 0, parent).internalPointer()
         if node.children:
             return False  # only search for file entries

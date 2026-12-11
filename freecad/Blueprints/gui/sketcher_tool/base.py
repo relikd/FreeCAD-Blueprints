@@ -6,32 +6,39 @@ import FreeCADGui
 from ..qt import QtCore, QtGui, QtWidgets
 
 
-class QtElementNotFound(Exception):
+class QtElementNotFoundError(Exception):
     pass
 
 
 class SketcherTool(QtWidgets.QWidget):
     '''Base class for sketcher tools. Auto-adds the tool to the sketcher UI.'''
+
     TITLE: str
     ICON: 'QtGui.QIcon|QtGui.QPixmap'
 
     def __init__(self) -> None:
         '''
-        Raises:
-        QtElementNotFound: If `TaskSketcherTool` widget cannot be located.
+        Load custom Sketcher tool.
+
+        Raises
+        ------
+        QtElementNotFoundError: If `TaskSketcherTool` widget cannot be located.
         '''
         super().__init__()
         container = task_tool_container()
         if not container:
-            raise QtElementNotFound('TaskSketcherTool container not found.')
+            msg = 'TaskSketcherTool container not found.'
+            raise QtElementNotFoundError(msg)
 
         head = get_header(container)
         if not head:
-            raise QtElementNotFound('TaskSketcherTool header not found.')
+            msg = 'TaskSketcherTool header not found.'
+            raise QtElementNotFoundError(msg)
 
         body = get_body(container)
         if not body:
-            raise QtElementNotFound('TaskSketcherTool body not found.')
+            msg = 'TaskSketcherTool body not found.'
+            raise QtElementNotFoundError(msg)
 
         # hide whatever is currently visible
         for child in body.children():
@@ -56,7 +63,7 @@ class SketcherTool(QtWidgets.QWidget):
         QtCore.QTimer.singleShot(100, self._internal_cleanup)
 
     def _internal_cleanup(self) -> None:
-        ''' Hides container if all children are hidden. '''
+        '''Hides container if all children are hidden.'''
         if container := task_tool_container():
             all_hidden = True
             if body := get_body(container):
@@ -81,9 +88,9 @@ class SketcherTool(QtWidgets.QWidget):
 #################################################
 
 def task_tool_container() -> 'QtWidgets.QWidget|None':
-    ''' Widget of side-panel where all the Sketcher task tools are. '''
+    '''Widget of side-panel where all the Sketcher task tools are.'''
     mw = FreeCADGui.getMainWindow()
-    # dock: QtWidgets.QDockWidget
+    # actually `QtWidgets.QDockWidget`, but `QWidget` is more error proof
     if dock := mw.findChild(QtWidgets.QWidget, 'Tasks'):
         # Note: the dock contains a QWidget with the same name
         # the tools are nested within both, so this is future proof
@@ -95,7 +102,7 @@ def task_tool_container() -> 'QtWidgets.QWidget|None':
 
 
 def _frame(container: QtWidgets.QWidget, prop: str) -> 'QtWidgets.QFrame|None':
-    ''' Within a tool container, find the frame where `.class == prop`. '''
+    '''Within a tool container, find the frame where `.class == prop`.'''
     for child in container.findChildren(QtWidgets.QFrame):
         if child.property('class') == prop:
             return child
@@ -103,12 +110,12 @@ def _frame(container: QtWidgets.QWidget, prop: str) -> 'QtWidgets.QFrame|None':
 
 
 def get_header(container: QtWidgets.QWidget) -> 'QtWidgets.QToolButton|None':
-    ''' Within a tool container, find the header widget. '''
+    '''Within a tool container, find the header widget.'''
     if frame := _frame(container, 'header'):
         return frame.findChild(QtWidgets.QToolButton)
     return None
 
 
 def get_body(container: QtWidgets.QWidget) -> 'QtWidgets.QFrame|None':
-    ''' Within a tool container, find the content widget. '''
+    '''Within a tool container, find the content widget.'''
     return _frame(container, 'content')

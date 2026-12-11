@@ -1,21 +1,26 @@
 '''
 Create form fields for user overwrites of existing expression variables.
 '''
+from collections.abc import Callable
 from dataclasses import dataclass
+from typing import TYPE_CHECKING
+
+import FreeCADGui
 
 import FreeCAD
-import FreeCADGui
 
 from ...gui.qt import QtWidgets
 from .widgets import (
-    FieldOrValue, property_to_widget, widget_to_value, bind_finish_edit,
+    FieldOrValue,
+    bind_finish_edit,
     focus_and_select,
+    property_to_widget,
+    widget_to_value,
 )
-
-from typing import TYPE_CHECKING, Callable
 
 if TYPE_CHECKING:
     from Sketcher import SketchObject as Sketch
+
     from ..detector.expressions import DetectedExpr
 
 
@@ -72,7 +77,7 @@ class UserExprField:
         FreeCADGui.ExpressionBinding(field).bind(dst, self.bind_key)  # type: ignore[attr-defined]
 
     def cleanup(self, dst: 'Sketch') -> None:
-        ''' Remove all transient properties from sketch. '''
+        '''Remove all transient properties from sketch.'''
         # FreeCAD will crash if property is removed while ExpressionBinding
         # is still active. (happens if the widget is present in some view)
         # Thus we first try to remove all form fields with ExpressionBinding.
@@ -87,7 +92,7 @@ class UserExprField:
 
 def make_form_fields(detected_expr: 'list[DetectedExpr]', dst: 'Sketch') \
         -> tuple[QtWidgets.QFormLayout, list[UserExprField]]:
-    ''' Create form fields and internal field mapping. '''
+    '''Create form fields and internal field mapping.'''
     rv = []
     form = QtWidgets.QFormLayout()
     for i, expref in enumerate(detected_expr, _prev_idx(dst) + 1):
@@ -109,13 +114,13 @@ def make_form_fields(detected_expr: 'list[DetectedExpr]', dst: 'Sketch') \
 #################################################
 
 def _prev_idx(dst: 'Sketch') -> int:
-    ''' If there are any previously bound fields, get current max index. '''
+    '''If there are any previously bound fields, get current max index.'''
     # NOTE: if other properties with the same prefix appear, this will break
     return max((int(x.removeprefix(PRFX)) for x in dst.PropertiesList
             if x.startswith(PRFX)), default=0)
 
 
 def _can_bind(widget: QtWidgets.QWidget) -> bool:
-    ''' Whether the form field can be bound to expression engine. '''
+    '''Whether the form field can be bound to expression engine.'''
     cls = str(widget.metaObject().className())
     return cls.startswith('Gui::') and cls != 'Gui::FileChooser'

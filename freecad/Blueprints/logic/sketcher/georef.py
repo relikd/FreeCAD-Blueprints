@@ -1,5 +1,5 @@
 '''
-Code related to geometry references (axes and center point)
+Code related to geometry references (axes and center point).
 '''
 from enum import IntEnum
 from typing import NamedTuple
@@ -17,12 +17,12 @@ class GeoId:
 
     @staticmethod
     def isAxis(val: int) -> bool:
-        ''' `True` if `HAxis` or `VAxis` '''
-        return val == GeoId.HAxis or val == GeoId.VAxis
+        '''Return `True` if `HAxis` or `VAxis`.'''
+        return val in {GeoId.HAxis, GeoId.VAxis}
 
     @staticmethod
     def isExt(val: int) -> bool:
-        ''' `True` if `-3 >= val > -2000` '''
+        '''Return `True` if `-3 >= val > -2000`.'''
         return GeoId.RefExt >= val > GeoId.Undef
 
 
@@ -35,21 +35,22 @@ class PointPos(IntEnum):
 
 
 class GeoRef(NamedTuple):
-    ''' Geometry reference / point on geometry. Default: Edge [X, 0] '''
+    '''Geometry reference / point on geometry. Default: Edge [X, 0].'''
+
     geoid: int  # constraint id
     pos: PointPos = PointPos.none  # default: Edge [X, 0]
 
     @staticmethod
     def S(geoid: int) -> 'GeoRef':
-        ''' Start point [X, 1] '''
+        '''Start point [X, 1].'''
         return GeoRef(geoid, PointPos.start)
 
     @staticmethod
     def E(geoid: int) -> 'GeoRef':
-        ''' End point [X, 2] '''
+        '''End point [X, 2].'''
         return GeoRef(geoid, PointPos.end)
 
     @staticmethod
     def M(geoid: int) -> 'GeoRef':
-        ''' Mid point [X, 3] '''
+        '''Mid point [X, 3].'''
         return GeoRef(geoid, PointPos.mid)

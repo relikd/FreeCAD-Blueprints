@@ -12,9 +12,9 @@ class AcceptWithReturn(QtCore.QObject):
     def eventFilter(self, obj: QtCore.QObject, event: QtCore.QEvent) -> bool:
         if event.type() == QtCore.QEvent.Type.KeyPress \
             and isinstance(event, QtGui.QKeyEvent) \
-            and event.key() in (
+            and event.key() in {
                 QtCore.Qt.Key.Key_Return, QtCore.Qt.Key.Key_Enter,
-        ):
+        }:
             if isinstance(obj, QtWidgets.QWidget):
                 while obj.parentWidget() is not None and not obj.isWindow():
                     obj = obj.parentWidget()

@@ -1,24 +1,27 @@
+from typing import TYPE_CHECKING, NamedTuple
+
 import FreeCADGui
 
 from .georef import GeoId, GeoRef, PointPos
 
-from typing import TYPE_CHECKING, NamedTuple
-
 if TYPE_CHECKING:
     from collections.abc import Iterator
-    from FreeCAD import Vector
+
     from Sketcher import SketchObject as Sketch
+
+    from FreeCAD import Vector
 
 
 class UserSelection(NamedTuple):
-    ''' `vec` is `None` if clicked point was parallel to sketch plane. '''
+    '''`vec` is `None` if clicked point was parallel to sketch plane.'''
+
     vec: 'Vector|None'
     geo: 'GeoRef|None'
 
     @staticmethod
     def get_current() -> 'UserSelection':
         '''
-        Get currently selected Edge or Vertex – nothing else.
+        Get currently selected Edge or Vertex - nothing else.
         In all other cases return `None`.
         Assumes UI is already in Sketcher edit mode.
         '''
@@ -33,10 +36,10 @@ class UserSelection(NamedTuple):
         points = sel[0].PickedPoints
         pt = points[0] if points else None
 
-        return UserSelection(pt, getIdsFromName(names[0], sel[0].Object))
+        return UserSelection(pt, get_ids_from_name(names[0], sel[0].Object))
 
     def from_geometry(self, sketch: 'Sketch') -> 'UserSelection|None':
-        ''' Try to determine point by geometry itself (only for start/end). '''
+        '''Try to determine point by geometry itself (only for start/end).'''
         # first, try to resolve the point from the geometry itself
         if self.geo and self.geo.pos != PointPos.none:
             vec = sketch.getPoint(self.geo.geoid, self.geo.pos)
@@ -50,13 +53,13 @@ class UserSelection(NamedTuple):
 
     @staticmethod
     def geometries() -> 'Iterator[GeoSelection]':
-        ''' Returns filtered geometry (Edge + Vertex) of current selection. '''
+        '''Return filtered geometry (Edge + Vertex) of current selection.'''
         for sel in FreeCADGui.Selection.getSelectionEx()[:1]:
             sketch: Sketch = sel.Object
             if sketch.isDerivedFrom('Sketcher::SketchObject'):
                 for name in sel.SubElementNames:
                     if name.startswith(('Edge', 'Vertex', 'ExternalEdge')):
-                        if ref := getIdsFromName(name, sketch):
+                        if ref := get_ids_from_name(name, sketch):
                             yield GeoSelection(sketch, ref)
 
 
@@ -66,7 +69,7 @@ class GeoSelection(NamedTuple):
 
 
 # see https://github.com/FreeCAD/FreeCAD/blob/d3f4da791daa9e94f340b81770d13f090ec679c6/src/Mod/Sketcher/Gui/Utils.cpp#L223-L242
-def getIdsFromName(name: str, sketch: 'Sketch') -> 'GeoRef|None':
+def get_ids_from_name(name: str, sketch: 'Sketch') -> 'GeoRef|None':  # noqa: PLR0911
     if name.startswith('Edge'):
         return GeoRef(int(name[4:]) - 1)
 

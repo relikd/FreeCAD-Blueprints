@@ -1,12 +1,13 @@
 '''
 Map property field to user-facing widget input field.
 '''
+from collections.abc import Callable
+from typing import TYPE_CHECKING
+
 from ...events.return_listener import AcceptWithReturn
+from ...gui.qt import FCWidget, QtCore, QtWidgets
 from ...helper.notify import Notify
 from ...helper.settings import Settings
-from ...gui.qt import QtCore, QtWidgets, FCWidget
-
-from typing import TYPE_CHECKING, Callable
 
 if TYPE_CHECKING:
     from FreeCAD import DocumentObject as DocObj
@@ -38,10 +39,10 @@ FieldOrValue = tuple[QtWidgets.QWidget, None] | tuple[None, list[float]]
 
 # see https://github.com/FreeCAD/FreeCAD/blob/088f49373da7309845471e5286b2f6deb69ec8d7/src/Mod/BIM/ArchComponent.py#L2844-L2853
 def property_to_widget(obj: 'DocObj', prop: str) -> FieldOrValue:
-    ''' Convert single property field to form field. '''
+    '''Convert single property field to form field.'''
     type_id = obj.getTypeIdOfProperty(prop)
 
-    if type_id in ('App::PropertyIntegerList', 'App::PropertyFloatList'):
+    if type_id in {'App::PropertyIntegerList', 'App::PropertyFloatList'}:
         return None, getattr(obj, prop)
 
     w: QtWidgets.QWidget
@@ -54,7 +55,7 @@ def property_to_widget(obj: 'DocObj', prop: str) -> FieldOrValue:
         w = FCWidget('Gui::ExpLineEdit')
         w.setText(getattr(obj, prop))
 
-    elif type_id in ('App::PropertyInteger', 'App::PropertyPercent'):
+    elif type_id in {'App::PropertyInteger', 'App::PropertyPercent'}:
         w = FCWidget('Gui::IntSpinBox')
         w.setValue(getattr(obj, prop))
         if type_id == 'App::PropertyPercent':
@@ -87,9 +88,6 @@ def property_to_widget(obj: 'DocObj', prop: str) -> FieldOrValue:
 
     elif type_id in _QUANTITY_TYPES:
         w = FCWidget('Gui::QuantitySpinBox')
-        # qty: Quantity = getattr(obj, prop)
-        # w.setProperty('unit', qty.getUserPreferred()[2])
-        # w.setProperty('rawValue', qty.Value)
         w.setProperty('value', getattr(obj, prop))
 
     else:
@@ -109,8 +107,8 @@ def property_to_widget(obj: 'DocObj', prop: str) -> FieldOrValue:
 # Map input field back to property (str)
 #################################################
 
-def widget_to_value(field: QtWidgets.QWidget) -> 'str|None':
-    ''' Read string value from form field. '''
+def widget_to_value(field: QtWidgets.QWidget) -> 'str|None':  # noqa: PLR0911
+    '''Read string value from form field.'''
     if isinstance(field, QtWidgets.QCheckBox):
         return '1' if field.isChecked() else '0'
     if isinstance(field, QtWidgets.QComboBox):
@@ -128,7 +126,7 @@ def widget_to_value(field: QtWidgets.QWidget) -> 'str|None':
 
 
 def _escape_fc_string(txt: str) -> str:
-    ''' Escape string sequence for inserting into expression engine. '''
+    '''Escape string sequence for inserting into expression engine.'''
     # TODO: Cannot reliably escape string.
     # String is either truncated, or expression engine silently removes ">".
     # But at least, FreeCAD wont crash if someone uses a ">".

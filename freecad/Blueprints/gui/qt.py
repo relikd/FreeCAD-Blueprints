@@ -3,13 +3,14 @@ Code related to Qt simplifications and shared UI componentes.
 '''
 import sys
 from pathlib import Path
+from typing import TYPE_CHECKING, Literal, overload
 
-from ..helper.utils import RES_ROOT, open_in_file_manager
 from ..helper.settings import Settings, as_hex3
-
-from typing import TYPE_CHECKING, Callable, Literal, overload
+from ..helper.utils import RES_ROOT, open_in_file_manager
 
 if TYPE_CHECKING:  # switch between "PySide6" (dev) and "PySide" (dist)
+    from collections.abc import Callable
+
     from PySide6 import QtCore, QtGui, QtWidgets
     PathResolvable = Callable[[], Path | str | None] | Path | str | None
 else:
@@ -23,20 +24,20 @@ class Icon:
     def freecad(name: str) -> QtGui.QIcon:
         '''
         Icons already bundled with FreeCAD (`:/icons/<name>`).
-        See: https://github.com/search?q=repo:FreeCAD/FreeCAD+path:*.qrc
+        See: https://github.com/search?q=repo:FreeCAD/FreeCAD+path:*.qrc .
         '''
         return QtGui.QIcon(':/icons/' + name)
 
     @staticmethod
     def res(name: str) -> QtGui.QPixmap:
-        ''' Load addon provided icon and set device pixel ration to 2. '''
+        '''Load addon provided icon and set device pixel ration to 2.'''
         rv = QtGui.QPixmap(RES_ROOT / 'icons' / name)
         rv.setDevicePixelRatio(2)
         return rv
 
     @staticmethod
     def blueprint_cursor() -> QtGui.QCursor:
-        ''' Mouse cursor shown while inserting blueprint. '''
+        '''Mouse cursor shown while inserting blueprint.'''
         path = Path(RES_ROOT / 'icons' / 'cursor.svg')
         color = as_hex3(Settings.View.cursor_crosshair_color()).encode('utf8')
         img = QtGui.QImage.fromData(path.read_bytes().replace(b'#888', color))
@@ -45,7 +46,7 @@ class Icon:
 
     @staticmethod
     def folder() -> QtGui.QIcon:
-        ''' Shown in file browser. Regular folder / directory icon. '''
+        '''Shown in file browser. Regular folder / directory icon.'''
         return QtWidgets.QApplication.style().standardIcon(
             QtWidgets.QStyle.StandardPixmap.SP_DirIcon)
 
@@ -65,14 +66,14 @@ class OpenFileLocationAction(QtGui.QAction):
         self.triggered.connect(self._open_in_fm)
 
     def addTo(self, parent: 'QtWidgets.QWidget') -> None:
-        ''' Add action and set parent. '''
+        '''Add action and set parent.'''
         # Sadly, `addAction` alone does not set parent.
         # And without a parent, the action does not trigger.
         parent.addAction(self)
         self.setParent(parent)
 
     def _open_in_fm(self) -> None:
-        ''' Resolve path and open filemanager. '''
+        '''Resolve path and open filemanager.'''
         rv = self.callback
         if callable(rv):
             rv = rv()
@@ -103,15 +104,16 @@ class Buttons(QtWidgets.QDialogButtonBox):
 
 
 class SyncedCheckbox(QtWidgets.QCheckBox):
-    ''' Checkbox state is loaded from & synced back to user settings. '''
+    '''Checkbox state is loaded from & synced back to user settings.'''
+
     on_change = QtCore.Signal(bool)
 
     def __init__(self, label: str, *, pref: str):
         super().__init__(label)
         self.setChecked(Settings.getBool(pref))
 
-        def fn(newState: QtCore.Qt.CheckState) -> None:
-            flag = newState == QtCore.Qt.CheckState.Checked
+        def fn(new_state: QtCore.Qt.CheckState) -> None:
+            flag = new_state == QtCore.Qt.CheckState.Checked
             Settings.setBool(pref, flag)
             self.on_change.emit(flag)
 
@@ -119,7 +121,8 @@ class SyncedCheckbox(QtWidgets.QCheckBox):
 
 
 class SearchBar(QtWidgets.QLineEdit):
-    ''' Create a search bar with hotkey `Ctrl+F` and up/down key-bindings. '''
+    '''Create a search bar with hotkey `Ctrl+F` and up/down key-bindings.'''
+
     on_up_down = QtCore.Signal(bool)
 
     NO_MODIFIERS = ~(
@@ -143,7 +146,7 @@ class SearchBar(QtWidgets.QLineEdit):
     def keyPressEvent(self, event: QtGui.QKeyEvent) -> None:
         if event.modifiers() & self.NO_MODIFIERS:
             key = event.key()
-            if key in (QtCore.Qt.Key.Key_Up, QtCore.Qt.Key.Key_Down):
+            if key in {QtCore.Qt.Key.Key_Up, QtCore.Qt.Key.Key_Down}:
                 self.on_up_down.emit(key == QtCore.Qt.Key.Key_Up)
                 event.accept()
                 return
@@ -151,7 +154,8 @@ class SearchBar(QtWidgets.QLineEdit):
 
 
 class ElidedButton(QtWidgets.QPushButton):
-    ''' Button that automatically resizes to trim excessive text. '''
+    '''Button that automatically resizes to trim excessive text.'''
+
     def __init__(self, text: str, parent: 'QtWidgets.QWidget|None' = None):
         super().__init__(text, parent)
         self._full_text: str = text
@@ -176,10 +180,11 @@ class ElidedButton(QtWidgets.QPushButton):
 
 # see https://github.com/FreeCAD/FreeCAD/blob/4a1904f8db57d4a31e44cdb1dd984d4c98447c10/src/Tools/plugins/widget/customwidgets.cpp#L136-L189
 class DirChooser(QtWidgets.QWidget):
-    ''' `QLineEdit` with button to choose a filesystem directory. '''
+    '''`QLineEdit` with button to choose a filesystem directory.'''
+
     changed = QtCore.Signal()
 
-    def __init__(self, initial: str = '', *, btnReveal: bool = False):
+    def __init__(self, initial: str = '', *, btn_reveal: bool = False):
         super().__init__()
 
         txt = QtWidgets.QLineEdit(initial)
@@ -205,7 +210,7 @@ class DirChooser(QtWidgets.QWidget):
         txt.editingFinished.connect(self.changed)
         btn.clicked.connect(self._selectDirectory)
 
-        if btnReveal:
+        if btn_reveal:
             btn_open = QtWidgets.QToolButton()
             btn_open.setIcon(QtGui.QIcon(':/icons/document-open.svg'))
             btn_open.setToolTip('Open in filemanager.')
@@ -229,7 +234,7 @@ class DirChooser(QtWidgets.QWidget):
             self.changed.emit()
 
     def install_path_completer(self, _text: str) -> None:
-        ''' Install postponed until first typing. '''
+        '''Install postponed until first typing.'''
         self.txt.textEdited.disconnect(self.install_path_completer)  # once
 
         model = QtWidgets.QFileSystemModel(self.txt)
@@ -248,6 +253,6 @@ def FCWidget(name: Literal['Gui::DoubleSpinBox']) -> QtWidgets.QDoubleSpinBox: .
 @overload
 def FCWidget(name: str) -> QtWidgets.QWidget: ...
 def FCWidget(name: str) -> 'QtWidgets.QWidget':
-    ''' Load FreeCAD internal widget. '''
+    '''Load FreeCAD internal widget.'''
     import FreeCADGui  # noqa: PLC0415
     return FreeCADGui.UiLoader().createWidget(name)  # type: ignore[return-value]
