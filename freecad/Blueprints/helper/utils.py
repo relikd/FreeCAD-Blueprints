@@ -1,10 +1,11 @@
 '''
 A wild bunch of helper functions which are too small to place somewhere else.
 '''
-import sys
 import shutil
+import sys
 from os import environ
 from pathlib import Path
+
 # Audited: subprocess calls use fixed argument lists and no shell (B404)
 from subprocess import run  # nosec B404  # noqa: S404
 
@@ -12,7 +13,7 @@ RES_ROOT = Path(__file__).parent.parent / 'resources'
 
 
 def _data_dir() -> Path:
-    ''' Return user-wide app-data dir. '''
+    '''Return user-wide app-data dir.'''
     if sys.platform == 'win32':
         if var := environ.get('LOCALAPPDATA'):
             return Path(var)
@@ -26,21 +27,21 @@ def _data_dir() -> Path:
     return Path.home() / '.local' / 'share'
 
 
-def install_examples(toDir: Path) -> None:
-    ''' Copy addon-provided examples into user-defined database dir. '''
+def install_examples(to_dir: Path) -> None:
+    '''Copy addon-provided examples into user-defined database dir.'''
     shutil.copytree(
         RES_ROOT / 'blueprint-examples',
-        toDir / 'Examples',
+        to_dir / 'Examples',
         dirs_exist_ok=True)
 
 
 def default_database_dir() -> Path:
-    ''' Default database dir - if not overwritten by user. '''
+    '''Default database dir - if not overwritten by user.'''
     return _data_dir() / 'FreeCAD-Blueprints' / 'Sketcher'
 
 
 def open_in_file_manager(path: Path) -> None:
-    ''' Open system file browser and select chosen file (or dir). '''
+    '''Open system file browser and select chosen file (or dir).'''
     path = path.resolve()  # will also replace with backslashes on win
     args: list[str | Path] = []
 
@@ -53,9 +54,8 @@ def open_in_file_manager(path: Path) -> None:
     elif sys.platform == 'darwin':
         cmd = '/usr/bin/open'
         args = [cmd, path] if path.is_dir() else [cmd, '-R', path]
-    else:
-        if cmd := shutil.which('xdg-open'):
-            args = [cmd, path if path.is_dir() else path.parent]
+    elif cmd := shutil.which('xdg-open'):
+        args = [cmd, path if path.is_dir() else path.parent]
 
     if args:
         # Audited: fixed arguments, resolved cmds (B603)
@@ -63,7 +63,7 @@ def open_in_file_manager(path: Path) -> None:
 
 
 def camel_case_name(string: str, sep: str = ' ') -> str:
-    ''' Insert separator between lower case and upper case letters. '''
+    '''Insert separator between lower case and upper case letters.'''
     rv = ''
     prev = True
     for c in string:
@@ -93,7 +93,7 @@ def default_props(*doc_types: str) -> list[set[str]]:
 
 
 def readable_length(value: float) -> str:
-    ''' Convert float value (40.1) to length with unit ("40.10 mm"). '''
+    '''Convert float value (40.1) to length with unit ("40.10 mm").'''
     import FreeCAD  # noqa: PLC0415
     # TODO: remove type-ignore once types include Quantity
     return FreeCAD.Units.Quantity(  # type: ignore[attr-defined]

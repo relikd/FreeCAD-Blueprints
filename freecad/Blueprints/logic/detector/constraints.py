@@ -2,11 +2,10 @@
 Detect usage of constraints.
 '''
 from dataclasses import dataclass
+from typing import TYPE_CHECKING
 
 from ..sketcher.constraints import Constr
 from ..sketcher.georef import GeoId
-
-from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from Sketcher import SketchObject as Sketch
@@ -16,12 +15,13 @@ def _validate(sketch: 'Sketch') -> None:
     '''
     Ensure sketch is well-structured to avoid common mistakes.
 
-    raises
+    Raises
+    ------
     ValueError: on prohibited constraints
     '''
     if Constr.any(sketch.Constraints, GeoId.isExt):
-        raise ValueError(
-            'Blueprints cannot have references on external geometry.')
+        msg = 'Blueprints cannot have references on external geometry.'
+        raise ValueError(msg)
 
 
 @dataclass

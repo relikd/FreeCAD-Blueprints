@@ -1,10 +1,11 @@
 '''
 Code related to command registration. Do as little logic as possible.
 '''
-import FreeCAD
+from typing import TYPE_CHECKING, Final
+
 import FreeCADGui
 
-from typing import TYPE_CHECKING, Final
+import FreeCAD
 
 if TYPE_CHECKING:
     from Sketcher import SketchObject as Sketch
@@ -14,9 +15,7 @@ if TYPE_CHECKING:
 # IsActive is called often (incl. when the workbench loads).
 
 # see https://github.com/FreeCAD/FreeCAD/blob/f873b82f1e48632394609103e0b9071d83e46abf/src/Gui/Command.cpp#L1409
-class Blueprints_Insert:
-    # def OnActionInit(self): ...
-
+class BlueprintsInsert:
     def GetResources(self) -> dict[str, str]:
         return {
             'MenuText': 'Insert Blueprint',
@@ -28,21 +27,21 @@ class Blueprints_Insert:
         }
 
     def IsActive(self) -> bool:
-        ''' Only active during Sketch editing. '''
+        '''Only active during Sketch editing.'''
         return getActiveSketchInEditMode() is not None
 
     def Activated(self) -> None:
-        ''' Open sketch from another file. '''
-        from .helper.notify import Notify  # noqa: PLC0415
+        '''Open sketch from another file.'''
         from .blueprint_inserter import BlueprintInserter  # noqa: PLC0415
         from .blueprint_loader import chooseBlueprint  # noqa: PLC0415
-        thisDoc = FreeCAD.ActiveDocument
-        if not thisDoc:
+        from .helper.notify import Notify  # noqa: PLC0415
+        this_doc = FreeCAD.ActiveDocument
+        if not this_doc:
             Notify.err('No Active Document', 'No active document found.')
             return
 
-        currentSketch = getActiveSketchInEditMode()
-        if not currentSketch:
+        current_sketch = getActiveSketchInEditMode()
+        if not current_sketch:
             Notify.err('No Active Sketch',
                        'Open a sketch in edit mode, then try again.')
             return
@@ -52,16 +51,16 @@ class Blueprints_Insert:
             # cancel any current geometry or constraint tool
             FreeCADGui.runCommand('Sketcher_StopOperation', 0)
             try:
-                BlueprintInserter(currentSketch, blueprint)
+                BlueprintInserter(current_sketch, blueprint)
             except ValueError as e:
                 Notify.warn('Error loading blueprint', str(e))
 
 
 def getActiveSketchInEditMode() -> 'Sketch|None':
-    editDoc = FreeCADGui.editDocument()
-    if not editDoc:
+    edit_doc = FreeCADGui.editDocument()
+    if not edit_doc:
         return None
-    edit = editDoc.getInEdit()
+    edit = edit_doc.getInEdit()
     if not edit or not edit.isDerivedFrom('SketcherGui::ViewProviderSketch'):
         return None
     if not isinstance(edit, FreeCADGui.ViewProviderDocumentObject):
@@ -70,14 +69,14 @@ def getActiveSketchInEditMode() -> 'Sketch|None':
 
 
 CMD_NAME: Final = 'Blueprints_Insert'
-FreeCADGui.addCommand(CMD_NAME, Blueprints_Insert())
+FreeCADGui.addCommand(CMD_NAME, BlueprintsInsert())
 
 
 ##################################################
 # Sketcher main menu, "Blueprints" submenu entry
 ##################################################
 
-class Blueprints_OpenLibrary:
+class BlueprintsOpenLibrary:
     def GetResources(self) -> dict[str, str]:
         return {
             'MenuText': 'Open Blueprints Library',
@@ -92,10 +91,10 @@ class Blueprints_OpenLibrary:
         open_in_file_manager(Settings.databaseDir())
 
 
-FreeCADGui.addCommand('Blueprints_OpenLibrary', Blueprints_OpenLibrary())
+FreeCADGui.addCommand('Blueprints_OpenLibrary', BlueprintsOpenLibrary())
 
 
-class Blueprints_NewEmpty:
+class BlueprintsNewEmpty:
     def GetResources(self) -> dict[str, str]:
         return {
             'MenuText': 'New Empty Blueprint',
@@ -108,10 +107,10 @@ class Blueprints_NewEmpty:
         create_blueprint()
 
 
-FreeCADGui.addCommand('Blueprints_NewEmpty', Blueprints_NewEmpty())
+FreeCADGui.addCommand('Blueprints_NewEmpty', BlueprintsNewEmpty())
 
 
-class Blueprints_NewFromSelection:
+class BlueprintsNewFromSelection:
     def GetResources(self) -> dict[str, str]:
         return {
             'MenuText': 'New Blueprint From Selection',
@@ -139,10 +138,10 @@ def has_geometry_selection() -> bool:
 
 
 FreeCADGui.addCommand(
-    'Blueprints_NewFromSelection', Blueprints_NewFromSelection())
+    'Blueprints_NewFromSelection', BlueprintsNewFromSelection())
 
 
-class Blueprints_Menu:
+class BlueprintsMenu:
     def GetResources(self) -> dict[str, str]:
         return {
             'MenuText': 'Blueprints',
@@ -159,4 +158,4 @@ class Blueprints_Menu:
 
 
 MENU_NAME: Final = 'Blueprints_Menu'
-FreeCADGui.addCommand(MENU_NAME, Blueprints_Menu())
+FreeCADGui.addCommand(MENU_NAME, BlueprintsMenu())

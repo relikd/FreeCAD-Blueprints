@@ -8,6 +8,7 @@ from .utils import default_database_dir
 
 if TYPE_CHECKING:
     from FreeCAD import ParameterGrp
+
     from ..gui.qt import QtWidgets
     Color = tuple[int, int, int, int]
 
@@ -15,7 +16,7 @@ if TYPE_CHECKING:
 class Settings:
     @staticmethod
     def databaseDir() -> Path:
-        ''' User configured `UserCollectionDir` or fallback to default dir. '''
+        '''User configured `UserCollectionDir` or fallback to default dir.'''
         if custom := Settings.getString('UserCollectionDir'):
             return Path(custom)
         return default_database_dir()
@@ -40,14 +41,15 @@ class Settings:
 
     @staticmethod
     def getWinSize(name: str, fallback: tuple[int, int]) -> tuple[int, int]:
-        ''' Min size: `(100, 100)` '''
+        '''Min size: `(100, 100)`.'''
         parts = _cfg().GetString('winSize_' + name, '').split('x')
-        if len(parts) == 2:
+        if len(parts) == 2:  # noqa: PLR2004
             try:
                 w, h = [max(int(x), 100) for x in parts]
-                return w, h
             except ValueError:
                 pass
+            else:
+                return w, h
         return fallback
 
     @staticmethod
@@ -62,17 +64,17 @@ class Settings:
     class View:
         @staticmethod
         def background_color() -> 'Color':
-            ''' Background color of 3D view. '''
+            '''Background color of 3D view.'''
             return as_color(_cfg('View').GetUnsigned('BackgroundColor'))
 
         @staticmethod
         def cursor_crosshair_color() -> 'Color':
-            ''' Color of the crosshair (e.g. Sketcher insert geometry). '''
+            '''Color of the crosshair (e.g. Sketcher insert geometry).'''
             return as_color(_cfg('View').GetUnsigned('CursorCrosshairColor'))
 
         @staticmethod
         def line_color() -> 'Color':
-            ''' Normal geometry line color. '''
+            '''Color of normal geometry line.'''
             # CreateLineColor: when drawing new geometry
             # EditedEdgeColor: while in edit mode
             # SketchEdgeColor: outside of edit mode
@@ -81,7 +83,7 @@ class Settings:
     class Units:
         @staticmethod
         def decimals() -> int:
-            ''' Number of decimals (default: 2). '''
+            '''Decimals count for numbers (default: 2).'''
             return _cfg('Units').GetInt('Decimals', 2)
 
     class Sketcher:
@@ -104,7 +106,7 @@ def _cfg(name: str = 'Mod/Blueprints') -> 'ParameterGrp':
 
 
 def as_color(val: int) -> 'Color':
-    ''' Convert `Unsigned` to 4-tuple color value `(r, g, b, a)`. '''
+    '''Convert `Unsigned` to 4-tuple color value `(r, g, b, a)`.'''
     r = (val >> 24) & 0xff
     g = (val >> 16) & 0xff
     b = (val >> 8) & 0xff
@@ -113,5 +115,5 @@ def as_color(val: int) -> 'Color':
 
 
 def as_hex3(val: 'Color') -> str:
-    ''' Returns CSS hex color "#AABBCC" (ignores transparency). '''
+    '''Return CSS hex color "#AABBCC" (ignores transparency).'''
     return '#{:02X}{:02X}{:02X}'.format(*val)  # ignores transparency

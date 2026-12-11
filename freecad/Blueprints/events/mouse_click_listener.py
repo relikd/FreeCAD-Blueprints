@@ -1,23 +1,26 @@
 '''
 Code related to geometry selection (or plain sketch clicks without geometry).
 '''
+from collections.abc import Callable
+from typing import TYPE_CHECKING
+
 import FreeCADGui  # Selection
+
 from FreeCAD import Vector
 
 from ..gui.qt import QtCore
 from ..logic.sketcher.selection import UserSelection
 
-from typing import TYPE_CHECKING, Callable
-
 if TYPE_CHECKING:
-    from FreeCADGui import SelectionObject, _View3DInventor, _View3DEventInfo
+    from FreeCADGui import SelectionObject, _View3DEventInfo, _View3DInventor
     from Sketcher import SketchObject as Sketch
 
 __all__ = ['UserSelection']
 
 
 class MouseClickListener:
-    ''' Monitor mouse clicks and report selected geometry in `on_click`. '''
+    '''Monitor mouse clicks and report selected geometry in `on_click`.'''
+
     def __init__(
         self,
         view: '_View3DInventor',
@@ -34,7 +37,7 @@ class MouseClickListener:
         self.started_with_selection = False
 
     def stop(self) -> None:
-        ''' Stop all events and callbacks. Cleanup attrs. Single use! '''
+        '''Single use! Stop all events and callbacks. Cleanup attrs.'''
         self.view.removeEventCallback('SoMouseButtonEvent', self.callback_id)
         del self.callback_id
         del self.callback
@@ -57,26 +60,30 @@ class MouseClickListener:
             QtCore.QTimer.singleShot(0, lambda: self.did_click(*pos))
 
     def did_click(self, x: int, y: int) -> None:
-        ''' Callback for mouse-UP events. '''
+        '''Callback for mouse-UP events.'''  # noqa: D401
         if self.started_with_selection:
             FreeCADGui.Selection.clearSelection()
         else:
             self.callback(self._selection(x, y))
 
     def is_pure_click(self, pos: tuple[int, int]) -> bool:
-        ''' `False` if user moved cursor during click, e.g., rect select. '''
+        '''
+        Check whether user moved cursor during click.
+        Returns `False` if moved during click (e.g., rect select).
+        '''
         prev = self.prev_pos
-        return (pos[0] - prev[0]) ** 2 + (pos[1] - prev[1]) ** 2 < 64
+        max_px_dist = 64
+        return (pos[0] - prev[0]) ** 2 + (pos[1] - prev[1]) ** 2 < max_px_dist
 
     # Internal methods
 
     def _screen_center(self) -> 'Vector|None':
-        ''' Map screen center point to sketch coordinates. '''
+        '''Map screen center point to sketch coordinates.'''
         size = self.view.getSize()
         return self._screen_to_sketch(size[0] // 2, size[1] // 2)
 
     def _screen_to_sketch(self, x: int, y: int) -> 'Vector|None':
-        ''' Transform screen point into sketch coordinates. '''
+        '''Transform screen point into sketch coordinates.'''
         pt_3d: Vector = self.view.getPoint(x, y)
         cam_dir = self.view.getCameraOrientation().multVec(Vector(0, 0, -1))
 
@@ -84,14 +91,14 @@ class MouseClickListener:
         inv_pt = inverse.multVec(pt_3d)
         inv_dir = inverse.Rotation.multVec(cam_dir)
 
-        if abs(inv_dir.z) < 1e-12:
+        if abs(inv_dir.z) < 1e-12:  # noqa: PLR2004
             return None  # View is parallel to sketch plane
 
         pt_2d = inv_pt + inv_dir * (-inv_pt.z / inv_dir.z)
         return Vector(pt_2d.x, pt_2d.y)
 
     def _selection(self, x: int, y: int) -> UserSelection:
-        ''' Try to detect user selected geometry as best as possible. '''
+        '''Try to detect user selected geometry as best as possible.'''
         selected = UserSelection.get_current()
         # user did select geometry
         if by_geo := selected.from_geometry(self.sketch):
@@ -112,6 +119,6 @@ class MouseClickListener:
 
 
 def has_selection() -> bool:
-    ''' Check if there is any geometry selected '''
+    '''Check if there is any geometry selected.'''
     rv: list[SelectionObject] = FreeCADGui.Selection.getSelectionEx()
     return len(rv) == 1 and len(rv[0].SubElementNames) > 0

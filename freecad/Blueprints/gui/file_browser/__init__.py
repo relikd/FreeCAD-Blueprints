@@ -1,8 +1,9 @@
+from typing import TYPE_CHECKING
+
 from ...helper.settings import Settings
 from ...helper.utils import install_examples
 from ..qt import QtWidgets
 from .window import FileBrowser
-from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from pathlib import Path

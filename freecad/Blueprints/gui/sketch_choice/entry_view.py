@@ -1,7 +1,7 @@
+from typing import TYPE_CHECKING, Final
+
 from ..pixmap_cache import PixmapCache
 from ..qt import QtCore, QtGui, QtWidgets
-
-from typing import TYPE_CHECKING, Final
 
 if TYPE_CHECKING:
     from .entry import DataItem
@@ -33,7 +33,7 @@ class EntryView(QtWidgets.QStyledItemDelegate):
         self.view.viewport().update()
 
     def sizeHint(self, option: 'QOptions', index: 'QIndex') -> 'QtCore.QSize':
-        ''' Calculate dynamic row height. '''
+        '''Calculate dynamic row height.'''
         item: DataItem = index.data(QtCore.Qt.ItemDataRole.UserRole)
         w = option.rect.width()
         text_width = w - 2 * MARGIN - THUMB_SIZE[0] - GAP[0]
@@ -51,13 +51,10 @@ class EntryView(QtWidgets.QStyledItemDelegate):
     def paint(
         self, painter: 'QtGui.QPainter', option: 'QOptions', index: 'QIndex',
     ) -> None:
-        ''' Draw row. '''
+        '''Draw row.'''
         item: DataItem = index.data(QtCore.Qt.ItemDataRole.UserRole)
 
         # allow selection, focus, hover, etc.
-        # style_option = QtWidgets.QStyleOptionViewItem(option)
-        # style_option.text = ''
-        # style_option.icon = QtGui.QIcon()
         QtWidgets.QApplication.style().drawControl(
             QtWidgets.QStyle.ControlElement.CE_ItemViewItem,
             option, painter, self.view)

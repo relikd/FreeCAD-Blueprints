@@ -1,7 +1,7 @@
 '''
 Code responsible for generating thumbnails in a worker thread.
 '''
-from typing import Callable
+from collections.abc import Callable
 
 from .qt import QtCore, QtGui
 
@@ -26,7 +26,8 @@ class _PixmapTask(QtCore.QRunnable):
 
 
 class PixmapCache(QtCore.QObject):
-    ''' Lazy load / generate sketch thumbnails in a worker thread. '''
+    '''Lazy load / generate sketch thumbnails in a worker thread.'''
+
     ready: QtCore.Signal = QtCore.Signal(int)
 
     def __init__(self) -> None:

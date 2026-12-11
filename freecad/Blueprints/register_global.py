@@ -8,13 +8,13 @@ from .events.doc_observer import DocObserver
 from .gui.qt import QtCore, QtWidgets
 from .register_workbench import PseudoWorkbench
 
-
 #################################################
 # Change toolbar visibility depending on edit mode
 #################################################
 
+
 def recompute_visibility() -> None:
-    ''' Re-set toolbar visibility after Workbench switching. '''
+    '''Re-set toolbar visibility after Workbench switching.'''
     QtCore.QTimer.singleShot(0, _update_visibility)
 
 
@@ -35,8 +35,8 @@ def _update_visibility(
 
 
 DocObserver(
-    onEditStart=lambda: _update_visibility(show=True),
-    onEditEnd=lambda: _update_visibility(show=False),
+    on_edit_start=lambda: _update_visibility(show=True),
+    on_edit_end=lambda: _update_visibility(show=False),
 )
 
 

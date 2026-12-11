@@ -2,12 +2,13 @@
 Code related to other sketcher tools interaction.
 Exit current tool if another is selected.
 '''
+import contextlib
+from collections.abc import Callable
+
 import FreeCADGui
 
-from ..gui.qt import QtGui, QtCore
+from ..gui.qt import QtCore, QtGui
 from ..register_commands import CMD_NAME
-
-from typing import Callable
 
 IGNORED = {
     'Part_SelectFilter', 'Sketcher_ViewSketch', 'Sketcher_ViewSection',
@@ -20,6 +21,7 @@ class ActionListener(QtCore.QObject):
     Listen for any action / tool change.
     Triggers `on_action` after the fact (cursor already changed to new tool).
     '''
+
     def __init__(self, on_action: Callable[[], None]):
         super().__init__()
         self.callback = on_action
@@ -37,18 +39,14 @@ class ActionListener(QtCore.QObject):
                 self.actions.append(action)
 
     def triggered(self, _checked: bool = False) -> None:  # noqa: FBT001 FBT002
-        # action: QtGui.QAction = self.sender()  # type: ignore[assignment]
-        # from ..helper.notify import Notify
-        # Notify.Log.err(f'{action.objectName()}')
+        # action: QtGui.QAction = self.sender()  # type: ignore[assignment]  # noqa: ERA001
         self.callback()
 
     def stop(self) -> None:
-        ''' Cleanup event listener. '''
+        '''Cleanup event listener.'''
         for action in self.actions:
-            try:
+            with contextlib.suppress(RuntimeError, TypeError):
                 action.triggered.disconnect(self.triggered)
-            except (RuntimeError, TypeError):
-                pass
 
         self.actions.clear()
         del self.actions

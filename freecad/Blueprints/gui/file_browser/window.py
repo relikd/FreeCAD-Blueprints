@@ -1,7 +1,7 @@
 from pathlib import Path
 
 from ...helper.settings import Settings
-from ..qt import QtCore, QtWidgets, OpenFileLocationAction, Buttons, SearchBar
+from ..qt import Buttons, OpenFileLocationAction, QtCore, QtWidgets, SearchBar
 from .tree_view import TreeView
 
 
@@ -51,11 +51,11 @@ class FileBrowser(QtWidgets.QDialog):
         tree.apply_filter('')
 
     def save_settings(self, _: int) -> None:
-        ''' Persist window size in settings. '''
+        '''Persist window size in settings.'''
         Settings.setWinSize('FileBrowser', self)
 
     def on_up_down(self, up: bool) -> None:  # noqa: FBT001
-        ''' React to up-down arrow keys. '''
+        '''React to up-down arrow keys.'''
         idx = self.tree.currentIndex()
         idx = self.tree.indexAbove(idx) if up else self.tree.indexBelow(idx)
         if idx.isValid():
@@ -63,11 +63,11 @@ class FileBrowser(QtWidgets.QDialog):
             self.tree.scrollTo(idx)
 
     def on_open_fm(self) -> 'Path|None':
-        ''' Get path for "Open in file manager". '''
-        return self.tree.get_selected(allowDir=True)
+        '''Get path for "Open in file manager".'''
+        return self.tree.get_selected(allow_dir=True)
 
     def on_file_open(self) -> None:
-        ''' User manually selected a FreeCAD file via `Open ...` menu. '''
+        '''User manually selected a FreeCAD file via `Open ...` menu.'''
         ans, _ = QtWidgets.QFileDialog.getOpenFileName(
             self, 'Open Blueprint', dir=Settings.General.save_path(),
             filter='FreeCAD document (*.FCStd)')
@@ -76,10 +76,10 @@ class FileBrowser(QtWidgets.QDialog):
             super().accept()
 
     def accept(self) -> None:
-        ''' Ensure double-click has a valid target. '''
+        '''Ensure double-click has a valid target.'''
         if self.tree.get_selected():
             super().accept()
 
     def get_selected(self) -> 'Path|None':
-        ''' Return selection if Node is a file item. '''
+        '''Return selection if Node is a file item.'''
         return self.custom_opened or self.tree.get_selected()

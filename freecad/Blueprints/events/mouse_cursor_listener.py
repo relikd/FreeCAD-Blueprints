@@ -1,17 +1,19 @@
 '''
 Code related to changing the current cursor icon in the 3D navigation view.
 '''
-from ..gui.qt import QtCore, Icon
-
 from typing import TYPE_CHECKING
+
+from ..gui.qt import Icon, QtCore
 
 if TYPE_CHECKING:
     from FreeCADGui import _View3DInventor
+
     from ..gui.qt import QtWidgets
 
 
 class MouseCursorListener(QtCore.QObject):
-    ''' Temporarily change mouse cursor to blueprint insert mode. '''
+    '''Temporarily change mouse cursor to blueprint insert mode.'''
+
     def __init__(self, view: '_View3DInventor'):
         super().__init__()
         _DelayedCursorReset.clear()
@@ -20,13 +22,13 @@ class MouseCursorListener(QtCore.QObject):
         self.cursor = Icon.blueprint_cursor()
         self._reApplyCursor()
 
-    def stop(self, *, cleanupLater: bool) -> None:
-        ''' Cleanup event listener. Single use! '''
+    def stop(self, *, cleanup_later: bool) -> None:
+        '''Single use! Cleanup event listener.'''
         self.view.removeEventFilter(self)
 
         if self.is_my_cursor:
             self.view.unsetCursor()
-        elif cleanupLater:
+        elif cleanup_later:
             _DelayedCursorReset(self.view, self.cursor.pixmap().cacheKey())
 
     @property
@@ -63,6 +65,7 @@ class _DelayedCursorReset(QtCore.QObject):
     to the new tool icon. This class listens for `CursorChange` events until a
     change with our original icon occurs. Afterwards this class self-destructs.
     '''
+
     def __init__(self, view: 'QtWidgets.QGraphicsView', cache_key: int):
         super().__init__()
         self.view = view

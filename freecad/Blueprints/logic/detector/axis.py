@@ -1,9 +1,9 @@
 '''
 Detect if any axis or origin point was referenced.
 '''
-from ..sketcher.georef import GeoId, PointPos
-
 from typing import TYPE_CHECKING, NamedTuple
+
+from ..sketcher.georef import GeoId, PointPos
 
 if TYPE_CHECKING:
     from Sketcher import SketchObject as Sketch
@@ -16,7 +16,7 @@ class ReferencedAxis(NamedTuple):
 
 
 def detect_axis(sketch: 'Sketch') -> ReferencedAxis:
-    ''' Check whether sketch references `(VAxis, HAxis, RtPnt)`. '''
+    '''Check whether sketch references `(VAxis, HAxis, RtPnt)`.'''
     v, h, origin = False, False, False
     for con in sketch.Constraints:
         for geo, pos in (
@@ -32,5 +32,5 @@ def detect_axis(sketch: 'Sketch') -> ReferencedAxis:
                 else:
                     h = True
         if v and h:  # origin not relevant. h is used as origin
-            return ReferencedAxis(True, True, True)  # break early
+            return ReferencedAxis(v=True, h=True, origin=True)  # break early
     return ReferencedAxis(v, h, origin)

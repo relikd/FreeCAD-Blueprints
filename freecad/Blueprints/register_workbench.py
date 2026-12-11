@@ -1,9 +1,9 @@
 '''
 Register (and auto-enable) toolbar and menu items.
 '''
-import FreeCADGui
-
 from typing import Final
+
+import FreeCADGui
 
 
 # see https://github.com/FreeCAD/Addon-Academy/blob/2c2e7a97f2094752eafb6b67848b4238ce461e42/Source/Demos/New-Toolbar/Source/freecad/Calvinball/Manipulator.py#L25-L33
@@ -18,7 +18,7 @@ def isSketcher() -> bool:
 
 # see https://github.com/FreeCAD/FreeCAD/blob/main/src/Gui/WorkbenchManipulatorPython.cpp
 class PseudoWorkbench:
-    ''' Postpone register commands and global, so `init_gui.py` stays fast. '''
+    '''Postpone register commands and global, so `init_gui.py` stays fast.'''
 
     TOOLBAR_NAME: Final = 'Sketcher Blueprints'
 
@@ -38,11 +38,6 @@ class PseudoWorkbench:
             # FreeCAD is about to rebuild the toolbar and show it.
             # Re-apply current state, since the QToolBar does not exist yet.
             return [
-                # Append shows the icon after 'Toggle Construction Geometry'
-                # {'toolBar': 'Geometries', 'append': X},
-                # Insert places the icon before the Point Geometry
-                # {'toolItem': 'Sketcher_CreatePoint', 'insert': X},
-                # standalone toolbar
                 {'toolBar': '', 'append': self.TOOLBAR_NAME},
                 {'toolBar': self.TOOLBAR_NAME, 'append': CMD_NAME},
             ]

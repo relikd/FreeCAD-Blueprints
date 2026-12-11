@@ -3,20 +3,22 @@ Code related to copying geometry from one Sketch to another.
 '''
 import re
 from dataclasses import dataclass
+from typing import TYPE_CHECKING, NamedTuple
 
 from .helper.notify import Notify
 from .logic.sketcher.constraints import Constr
 from .logic.sketcher.geodraw import Draw, moveTo
 from .logic.sketcher.georef import GeoId, GeoRef, PointPos
 
-from typing import TYPE_CHECKING, NamedTuple
-
 if TYPE_CHECKING:
-    from Sketcher import SketchObject as Sketch
-    from FreeCAD import Vector
     from Part import Geometry
-    from .logic.expressions import ExprReplacer
+    from Sketcher import SketchObject as Sketch
+
+    from FreeCAD import Vector
+
     from .logic.detector import DetectedStats, ReferencedAxis
+    from .logic.expressions import ExprReplacer
+
     NamedEquals = dict[str, str]
 
 
@@ -25,32 +27,33 @@ class BlueprintDuplicator:
     '''
     placement:
         Place blueprint at these coordinates (instead of origin).
-    constrainTo:
+    constrain_to:
         If user has selected an Edge or Vertex prior to loading the blueprint,
         add an `PointOnObject` / `Coincident` constraint (respectively).
-    allowRotate:
+    allow_rotate:
         After import, run `removeAxesAlignment` to allow blueprint rotation.
         This depends heavily on the quality of the source sketch.
         Please avoid `DistanceX` and `DistanceY` constraints.
-    shouldEquals:
+    should_equals:
         Whether or not future copies should bind to this instance.
-    namedEquals:
+    named_equals:
         Dictionary with `{original-name: first-copy-name}` (or empty).
         If provided, subsequent copies will create equals-constraints on the
         first copy (named constraints only). Parameter is populated with new
         entries during processing. Store and reuse the result after `copyTo`.
     '''
+
     placement: 'Vector|None'
-    constrainTo: 'GeoRef|None'
-    allowRotate: bool
-    shouldEquals: bool
-    namedEquals: 'NamedEquals'  # use empty dict to ignore
-    externalExpressions: 'ExprReplacer'
+    constrain_to: 'GeoRef|None'
+    allow_rotate: bool
+    should_equals: bool
+    named_equals: 'NamedEquals'  # use empty dict to ignore
+    external_expressions: 'ExprReplacer'
     detected: 'DetectedStats'
 
     def copyTo(self, dst: 'Sketch', *, src: 'Sketch') -> None:
-        ''' Copy a sketch from one document to another. '''
-        is_preview = self.externalExpressions.preview
+        '''Copy a sketch from one document to another.'''
+        is_preview = self.external_expressions.preview
 
         # where newly created geo ids start
         # used to group everything which was created by this process
@@ -61,23 +64,23 @@ class BlueprintDuplicator:
         axis = _createArtificialAxis(dst, self.placement, self.detected.axis)
 
         # after (potential) artificial axis but before copying geometry!
-        shifter = IdShifter(dst, axis, self.namedEquals, self.shouldEquals)
+        shifter = IdShifter(dst, axis, self.named_equals, self.should_equals)
         _copy_geometry(src, dst, self.placement)
         _copy_constraints(src, dst, shifter)
-        _copy_expressions(src, dst, shifter, self.externalExpressions)
+        _copy_expressions(src, dst, shifter, self.external_expressions)
 
         if axis and self.placement:
             if is_preview:
                 dst.recompute()
             dst.moveGeometry(axis.origin, 1, self.placement, False)
 
-        if self.allowRotate:
+        if self.allow_rotate:
             # this changes existing constraints, be careful with cid references
             # `_constrain_origin` is unaffected but `name_to_id` may invalidate
             dst.removeAxesAlignment(list(range(geoid_0, dst.GeometryCount)))
 
-        if axis and self.constrainTo:
-            _constrain_origin(dst, GeoRef.S(axis.origin), self.constrainTo)
+        if axis and self.constrain_to:
+            _constrain_origin(dst, GeoRef.S(axis.origin), self.constrain_to)
 
         # solve at the end should be sufficient as we dont manipulate geometry
         if is_preview:
@@ -97,7 +100,7 @@ class ArtificialAxis(NamedTuple):
 
 
 def _createArtificialAxis(
-    sketch: 'Sketch', toPos: 'Vector|None', axis: 'ReferencedAxis',
+    sketch: 'Sketch', to_pos: 'Vector|None', axis: 'ReferencedAxis',
 ) -> 'ArtificialAxis|None':
     '''
     Create artificial axis to allow translation.
@@ -108,7 +111,7 @@ def _createArtificialAxis(
 
     def fn(geo: 'Geometry') -> int:
         # all are created as construction geometry ("True")
-        return sketch.addGeometry(moveTo(toPos, geo), True)
+        return sketch.addGeometry(moveTo(to_pos, geo), True)
 
     if not axis.h and not axis.v:
         return ArtificialAxis(GeoId.VAxis, GeoId.HAxis, fn(Draw.point(0, 0)))
@@ -135,7 +138,7 @@ def _createArtificialAxis(
         cons.append(Constr.Coincident(GeoRef.S(h), GeoRef.S(v)))
 
     sketch.setVirtualSpace(sketch.addConstraint(cons), True)  # hide from user
-    # sketch.solve()  # no need, done at the end
+    # solve() is done at the end
     return ArtificialAxis(v, h, origin=h if axis.h else v)
 
 
@@ -151,6 +154,7 @@ class IdShifter:
     - Rename named constraints to avoid duplicates.
     - Reindex all referenced ids in expressions.
     '''
+
     geoid_start: int
     cid_start: int
     is_first_copy: bool  # whether or not a `prev_state` was provided
@@ -162,11 +166,11 @@ class IdShifter:
         target: 'Sketch',
         axis: ArtificialAxis | None,
         equals: 'NamedEquals',
-        shouldEquals: bool,  # noqa: FBT001
+        should_equals: bool,  # noqa: FBT001
     ):
         self.geoid_start = target.GeometryCount
         self.cid_start = target.ConstraintCount
-        self.shouldEquals = shouldEquals
+        self.should_equals = should_equals
         self._existing_names = {x.Name for x in target.Constraints} - {''}
         self.name_to_name = {}
         self.name_to_id = {}
@@ -196,7 +200,7 @@ class IdShifter:
         self.shift_index = fn
 
     def _next_name(self, name: str) -> str:
-        ''' Map "name" to "name_2", etc. Does nothing if `name` empty. '''
+        '''Map "name" to "name_2", etc. Does nothing if `name` empty.'''
         if name in self._existing_names:
             for suffix in range(2, 999):
                 new_name = f'{name}_{suffix}'
@@ -207,9 +211,9 @@ class IdShifter:
         return name
 
     def shift_name(self, index: int, name: str, *, is_driving: bool) -> str:
-        ''' Auto-increment constraint name and update `prev_state`. '''
+        '''Auto-increment constraint name and update `prev_state`.'''
         if name:
-            if not self.shouldEquals:
+            if not self.should_equals:
                 # remove all named constraints
                 self.name_to_id[name] = self.cid_start + index
                 return ''
@@ -227,11 +231,11 @@ class IdShifter:
         return name
 
     def reindex(self, exp: str) -> str:
-        ''' Shift indices for indexed- and named- constraints. '''
+        '''Shift indices for indexed- and named- constraints.'''
         return rx_expr.sub(self._reindex_both, exp)
 
     def _reindex_both(self, match: re.Match) -> str:
-        ''' input: `Constraints[<000>]` or `.Constraints.<Name>` '''
+        '''input: `Constraints[<000>]` or `.Constraints.<Name>`.'''
         cid, name = match.groups()  # matches either, not both
         if cid:  # a string, so even "0" is not False
             return f'Constraints[{self.cid_start + int(cid)}]'
@@ -252,16 +256,16 @@ rx_expr = re.compile(r'Constraints\[([0-9]+)\]|\.Constraints\.([a-zA-Z_]\w*)')
 # Duplicator methods
 #################################################
 
-def _copy_geometry(src: 'Sketch', dst: 'Sketch', toPos: 'Vector|None') -> None:
-    ''' Duplicate geometry. Translate geometry by `toPos` vector. '''
-    if toPos:
-        dst.addGeometry([moveTo(toPos, geo) for geo in src.Geometry])
+def _copy_geometry(src: 'Sketch', dst: 'Sketch', to_pos: 'Vector|None') -> None:
+    '''Duplicate geometry. Translate geometry by `to_pos` vector.'''
+    if to_pos:
+        dst.addGeometry([moveTo(to_pos, geo) for geo in src.Geometry])
     else:
         dst.addGeometry(src.Geometry)  # else, copy whole list verbatim
 
 
 def _copy_constraints(src: 'Sketch', dst: 'Sketch', shiftr: IdShifter) -> None:
-    ''' Duplicate constraints. Indices shifted according to `IdShifter`. '''
+    '''Duplicate constraints. Indices shifted according to `IdShifter`.'''
     con_list = []
     for i, con in enumerate(src.Constraints):
         con.First = shiftr.shift_index(con.First, con.FirstPos)
@@ -273,13 +277,13 @@ def _copy_constraints(src: 'Sketch', dst: 'Sketch', shiftr: IdShifter) -> None:
             con.Name = shiftr.shift_name(i, con.Name, is_driving=con.Driving)
         con_list.append(con)
     dst.addConstraint(con_list)
-    # dst.solve()  # no need, done at the end
+    # solve() is done at the end
 
 
 def _copy_expressions(
     src: 'Sketch', dst: 'Sketch', shiftr: IdShifter, repl_expr: 'ExprReplacer',
 ) -> None:
-    ''' Duplicate expressions. Indices shifted according to `IdShifter`. '''
+    '''Duplicate expressions. Indices shifted according to `IdShifter`.'''
     for field, expr_str in src.ExpressionEngine:
         if expr_str is None:
             continue
@@ -298,14 +302,14 @@ def _copy_expressions(
 
     # create (or overwrite) expression for all named expressions
     # set "equals" expression on first-copy constraint (by name)
-    if shiftr.shouldEquals:
+    if shiftr.should_equals:
         for name, idx in shiftr.name_to_id.items():
-            dst.setExpression(f'Constraints[{idx}]',  # newly created after reindex
+            dst.setExpression(f'Constraints[{idx}]',  # exists after reindex
                               '.Constraints.' + shiftr.name_to_name[name])
 
 
-def _constrain_origin(dst: 'Sketch', origin: GeoRef, toTarget: GeoRef) -> None:
-    if toTarget.pos == PointPos.none:
-        dst.addConstraint(Constr.PointOnObject(origin, toTarget.geoid))
+def _constrain_origin(dst: 'Sketch', origin: GeoRef, target: GeoRef) -> None:
+    if target.pos == PointPos.none:
+        dst.addConstraint(Constr.PointOnObject(origin, target.geoid))
     else:
-        dst.addConstraint(Constr.Coincident(toTarget, origin))
+        dst.addConstraint(Constr.Coincident(target, origin))

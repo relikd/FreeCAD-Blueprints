@@ -1,23 +1,23 @@
 '''
-Detect expressions on external objects (VarSet or Sketch property)
+Detect expressions on external objects (VarSet or Sketch property).
 '''
 import re
 from dataclasses import dataclass
-
-from ...helper.utils import default_props, camel_case_name
-
 from typing import TYPE_CHECKING
 
+from ...helper.utils import camel_case_name, default_props
+
 if TYPE_CHECKING:
-    from FreeCAD import DocumentObject as DocObj
     from Sketcher import SketchObject as Sketch
+
+    from FreeCAD import DocumentObject as DocObj
 
 
 rx_var_xpath = re.compile(r'[\w_.<>]+')
 
 
 def detect_vars(expr: str) -> set[str]:
-    ''' Detect external expression references. '''
+    '''Detect external expression references.'''
     # excluding "name()" (command calls)
     expr += ' '  # make sure there is an end char for `!= '('`
     return {x.group() for x in rx_var_xpath.finditer(expr)
@@ -48,12 +48,12 @@ def detect_external(src: 'Sketch') -> list[DetectedExpr]:
     v_ignore, s_ignore = default_props('App::VarSet', 'Sketcher::SketchObject')
     rv = []
 
-    # sketch properties ("name" and ".name")
+    # enumerate sketch properties ("name" and ".name")
     sk_props = set(src.PropertiesList) - s_ignore
     for prop in used.intersection(sk_props | {'.' + x for x in sk_props}):
         rv.append(DetectedExpr(src, prop, prop.removeprefix('.')))
 
-    # VarSets ("Name." and "<<Label>>.")
+    # enumerate VarSets ("Name." and "<<Label>>.")
     for varset in src.Document.findObjects('App::VarSet'):
         var_props = set(varset.PropertiesList) - v_ignore
         for prop in used.intersection({n for x in var_props for n in (

@@ -1,5 +1,5 @@
 from ...helper.settings import Settings
-from ..qt import QtWidgets, DirChooser
+from ..qt import DirChooser, QtWidgets
 
 
 # technically a `Gui::Dialog::PreferencePage`, but that isn't exposed yet.
@@ -12,7 +12,7 @@ class PreferencesPage(QtWidgets.QWidget):
         grp = QtWidgets.QGroupBox('Local Collection')
         form = QtWidgets.QFormLayout(grp)
 
-        self.root_dir = DirChooser(btnReveal=True)
+        self.root_dir = DirChooser(btn_reveal=True)
         form.addRow('Path', self.root_dir)
 
         layout = QtWidgets.QVBoxLayout(self)

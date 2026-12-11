@@ -1,9 +1,13 @@
 '''
 Code related to the workflow of inserting a sketch (key-, mouse-events, etc.).
 '''
-import FreeCAD
+from typing import TYPE_CHECKING
+
 import FreeCADGui
 
+import FreeCAD
+
+from .blueprint_loader import reloadSketch
 from .events.action_listener import ActionListener
 from .events.doc_observer import DocObserver
 from .events.esc_listener import EscListener
@@ -13,13 +17,12 @@ from .events.mouse_cursor_listener import MouseCursorListener
 from .gui.sketcher_tool import BlueprintSketcherTool
 from .logic.detector import DetectedStats
 from .logic.sketcher.preview import SketchPreview
-from .blueprint_loader import reloadSketch
-
-from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from Sketcher import SketchObject as Sketch
+
     from FreeCAD import Document
+
     from .blueprint_duplicator import NamedEquals
 
 
@@ -29,30 +32,33 @@ _SESSIONS: list['BlueprintInserter'] = []
 class BlueprintInserter:
     @staticmethod
     def current_doc() -> 'Document|None':
-        ''' Get document of current session. Never close current document! '''
+        '''Get document of current session. Never close current document!.'''
         return _SESSIONS[0].blueprint.Document if _SESSIONS else None
 
     @staticmethod
     def kill_previous(*, ignored: 'Document') -> None:
-        ''' Kill previous session(s) but keep `ignored` document open. '''
+        '''Kill previous session(s) but keep `ignored` document open.'''
         for prev in _SESSIONS:
-            prev.close(keepOpen=prev.blueprint.Document == ignored)
+            prev.close(keep_open=prev.blueprint.Document == ignored)
 
     def __init__(self, current: 'Sketch', blueprint: 'Sketch'):
         doc = FreeCADGui.ActiveDocument
         if not doc:
-            raise RuntimeError('No active document')
+            msg = 'No active document'
+            raise RuntimeError(msg)
         view = doc.ActiveView
         if not view:
-            raise RuntimeError('No active view')
+            msg = 'No active view'
+            raise RuntimeError(msg)
 
         # Required for `.DoF` access in `sketcher_tool` later.
         # Not necessary for `.FullyConstrained` (if performance need arises).
         # ... but also nice to enforce properly defined blueprints.
         if (err := blueprint.solve()) != 0:
-            raise ValueError(
+            msg = (
                 f'Sketch solver error: {err}. '
                 'This is an issue with the blueprint template file.')
+            raise ValueError(msg)
 
         # before any other because it may raise Exception
         self.detected = DetectedStats(blueprint)
@@ -72,7 +78,7 @@ class BlueprintInserter:
         # user pressed esc to exit insertion mode
         self.esc_monitor = EscListener(self.on_esc)
         # self-close on exiting Sketcher Edit Mode
-        self.doc_monitor = DocObserver(onEditEnd=self.on_end_editing)
+        self.doc_monitor = DocObserver(on_edit_end=self.on_end_editing)
         # add option buttons to sketcher task panel
         self.sketcher_tool = BlueprintSketcherTool(self)
         # allow user to toggle sketcher tool options with single-key hotkeys
@@ -84,12 +90,12 @@ class BlueprintInserter:
     def close(
         self,
         *,
-        postponeCursorCleanup: bool = False,
-        reopenInEditMode: bool = False,
-        keepOpen: bool = False,
+        postpone_cursor_cleanup: bool = False,
+        reopen_in_edit_mode: bool = False,
+        keep_open: bool = False,
     ) -> None:
         _SESSIONS.remove(self)
-        self.cursor_monitor.stop(cleanupLater=postponeCursorCleanup)
+        self.cursor_monitor.stop(cleanup_later=postpone_cursor_cleanup)
         self.click_monitor.stop()
         self.action_monitor.stop()
         self.esc_monitor.stop()
@@ -105,28 +111,28 @@ class BlueprintInserter:
         del self.hotkeyd
         del self.sketcher_tool
         del self.preview
-        if reopenInEditMode:
+        if reopen_in_edit_mode:
             new_sketch = reloadSketch(self.blueprint, hidden=False)
             if doc := FreeCADGui.ActiveDocument:
                 doc.setEdit(new_sketch)
                 FreeCADGui.runCommand('Std_ViewFitAll')
-        elif not keepOpen:
+        elif not keep_open:
             FreeCAD.closeDocument(self.blueprint.Document.Name)
         del self.blueprint
         del self.current
 
     def on_other_action(self) -> None:
         # keep cursor icon because by now, the new tool is already loaded
-        self.close(postponeCursorCleanup=True)
+        self.close(postpone_cursor_cleanup=True)
 
     def on_esc(self) -> bool:
-        ''' Dialog exited by pressing ESC key. '''
+        '''Dialog exited by pressing ESC key.'''
         self.close()
         return True
 
     def on_end_editing(self) -> None:
-        ''' Sketch editing ended via close dialog. '''
-        self.close(postponeCursorCleanup=True)
+        '''Sketch editing ended via close dialog.'''
+        self.close(postpone_cursor_cleanup=True)
 
     def did_click(self, sel: UserSelection) -> None:
         from .blueprint_duplicator import BlueprintDuplicator  # noqa: PLC0415
@@ -138,19 +144,19 @@ class BlueprintInserter:
             self.prev_state.clear()
         duplicator = BlueprintDuplicator(
             sel.vec, sel.geo,
-            allowRotate=options.rotation,
-            shouldEquals=options.equal_named,
-            namedEquals=self.prev_state,
-            externalExpressions=options.repl_expr,
+            allow_rotate=options.rotation,
+            should_equals=options.equal_named,
+            named_equals=self.prev_state,
+            external_expressions=options.repl_expr,
             detected=self.detected,
         )
-        thisDoc = self.current.Document
-        thisDoc.openTransaction('Insert Blueprint (Sketch)')
+        this_doc = self.current.Document
+        this_doc.openTransaction('Insert Blueprint (Sketch)')
         try:
             duplicator.copyTo(self.current, src=self.blueprint)
-            thisDoc.commitTransaction()
+            this_doc.commitTransaction()
         except Exception:
-            thisDoc.abortTransaction()
+            this_doc.abortTransaction()
             self.close()
             raise
 
@@ -159,15 +165,15 @@ class BlueprintInserter:
         self.blueprint = reloadSketch(self.blueprint)
 
     def rerender_preview(self) -> None:
-        ''' Create temporary document and paste blueprint for rendering. '''
+        '''Create temporary document and paste blueprint for rendering.'''
         from .blueprint_duplicator import BlueprintDuplicator  # noqa: PLC0415
         options = self.sketcher_tool.get_preview_state()
         duplicator = BlueprintDuplicator(
             FreeCAD.Vector(), None,
-            allowRotate=False,
-            shouldEquals=False,
-            namedEquals={},
-            externalExpressions=options.repl_expr,
+            allow_rotate=False,
+            should_equals=False,
+            named_equals={},
+            external_expressions=options.repl_expr,
             detected=self.detected,
         )
 

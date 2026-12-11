@@ -1,28 +1,30 @@
 '''
 Code related to single-key (A-Z) hotkey interaction with sketcher tools.
 '''
-from ..gui.qt import QtCore, QtGui, QtWidgets
+from collections.abc import Callable
+from typing import TYPE_CHECKING
 
-from typing import TYPE_CHECKING, Callable
+from ..gui.qt import QtCore, QtGui, QtWidgets
 
 if TYPE_CHECKING:
     from FreeCADGui import _View3DInventor
 
 
 class HotkeyListener(QtCore.QObject):
-    ''' Register single-key (A-Z) hotkey listener for the sketcher tools. '''
-    def __init__(self, view: '_View3DInventor', onKey: Callable[[str], bool]):
+    '''Register single-key (A-Z) hotkey listener for the sketcher tools.'''
+
+    def __init__(self, view: '_View3DInventor', on_key: Callable[[str], bool]):
         '''
-        `onKey` is called with a single letter "A" - "Z".
+        `on_key` is called with a single letter "A" - "Z".
         Return `True` to consume the event.
         '''
         super().__init__()
         self.view: QtWidgets.QGraphicsView = view.graphicsView()
         self.view.installEventFilter(self)
-        self.callback = onKey
+        self.callback = on_key
 
     def stop(self) -> None:
-        ''' Cleanup event listener. Single use! '''
+        '''Single use! Cleanup event listener.'''
         self.view.removeEventFilter(self)
         del self.view
         del self.callback
@@ -31,7 +33,7 @@ class HotkeyListener(QtCore.QObject):
         if event.type() == QtCore.QEvent.Type.KeyPress \
                 and isinstance(event, QtGui.QKeyEvent) \
                 and not event.isAutoRepeat():
-            if 64 < (key := event.key()) < 98:  # A-Z
+            if 64 < (key := event.key()) < 98:  # A-Z # noqa: PLR2004
                 if self.callback(chr(key)):
                     return True
         return False

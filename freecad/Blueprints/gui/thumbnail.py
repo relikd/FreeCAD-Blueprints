@@ -1,10 +1,10 @@
 '''
 Draw thumbnail from sketch geometry.
 '''
+from typing import TYPE_CHECKING
+
 from ..helper.settings import Settings
 from .qt import QtCore, QtGui
-
-from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from Sketcher import SketchObject as Sketch
@@ -28,7 +28,7 @@ def sketch_thumbnail(
     for edge in shape.Edges:
         edge_points = edge.discretize(Deflection=0.025)
 
-        if len(edge_points) >= 2:
+        if len(edge_points) >= 2:  # noqa: PLR2004
             polyline = [(p.x, p.y) for p in edge_points]
             polylines.append(polyline)
             points.extend(polyline)
