@@ -46,19 +46,23 @@ def detect_external(src: 'Sketch') -> list[DetectedExpr]:
 
     # find potentially referencable props
     v_ignore, s_ignore = default_props('App::VarSet', 'Sketcher::SketchObject')
-    rv = []
 
     # enumerate sketch properties ("name" and ".name")
     sk_props = set(src.PropertiesList) - s_ignore
-    for prop in used.intersection(sk_props | {'.' + x for x in sk_props}):
-        rv.append(DetectedExpr(src, prop, prop.removeprefix('.')))
+    sk_props |= {'.' + x for x in sk_props}
+    rv = [
+        DetectedExpr(src, prop, prop.removeprefix('.'))
+        for prop in used.intersection(sk_props)]
 
     # enumerate VarSets ("Name." and "<<Label>>.")
     for varset in src.Document.findObjects('App::VarSet'):
         var_props = set(varset.PropertiesList) - v_ignore
-        for prop in used.intersection({n for x in var_props for n in (
-                f'{varset.Name}.{x}', f'<<{varset.Label}>>.{x}')}):
-            rv.append(DetectedExpr(varset, prop, prop.split('.', 1)[1]))
+        var_props = {
+            n for x in var_props
+            for n in (f'{varset.Name}.{x}', f'<<{varset.Label}>>.{x}')}
+        rv.extend(
+            DetectedExpr(varset, prop, prop.split('.', 1)[1])
+            for prop in used.intersection(var_props))
 
     rv.sort(key=lambda x: x.display_name.casefold())
     return rv
