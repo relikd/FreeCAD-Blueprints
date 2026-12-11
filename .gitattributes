@@ -4,3 +4,4 @@
 /pyproject.toml export-ignore
 /test/ export-ignore
 /Makefile export-ignore
+/freecad/Blueprints/dev.py export-ignore
