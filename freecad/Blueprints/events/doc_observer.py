@@ -9,6 +9,7 @@ from typing import TYPE_CHECKING
 import FreeCADGui
 
 if TYPE_CHECKING:
+    from FreeCADGui import Document
     from PartDesignGui import ViewProvider
 
 
@@ -20,6 +21,7 @@ class DocObserver:
     Currently constrained on sketch objects.
     '''
 
+    doc: 'Document|None' = None
     on_edit_start: Callable[[], None] | None = None
     on_edit_end: Callable[[], None] | None = None
 
@@ -32,12 +34,14 @@ class DocObserver:
     def slotInEdit(self, vp: 'ViewProvider') -> None:
         '''On editing session started.'''
         if self.on_edit_start:
-            if_sketch(vp, self.on_edit_start)
+            if self.doc is None or self.doc == vp.Document:
+                if_sketch(vp, self.on_edit_start)
 
     def slotResetEdit(self, vp: 'ViewProvider') -> None:
         '''On editing session has ended.'''
         if self.on_edit_end:
-            if_sketch(vp, self.on_edit_end)
+            if self.doc is None or self.doc == vp.Document:
+                if_sketch(vp, self.on_edit_end)
 
 
 def if_sketch(vp: 'ViewProvider', callback: Callable[[], None]) -> None:
