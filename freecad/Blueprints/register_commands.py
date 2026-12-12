@@ -46,8 +46,8 @@ class BlueprintsInsert:
                        'Open a sketch in edit mode, then try again.')
             return
 
-        if blueprint := chooseBlueprint(BlueprintInserter.current_doc()):
-            BlueprintInserter.kill_previous(ignored=blueprint.Document)
+        if blueprint := chooseBlueprint():
+            BlueprintInserter.kill_previous()
             # cancel any current geometry or constraint tool
             FreeCADGui.runCommand('Sketcher_StopOperation', 0)
             try:
