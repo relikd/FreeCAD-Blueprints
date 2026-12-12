@@ -12,8 +12,6 @@ from ..gui.qt import QtCore, QtGui, QtWidgets
 # but that isnt exposed to python
 # see https://github.com/FreeCAD/FreeCAD/blob/main/src/Mod/Sketcher/Gui/ViewProviderSketch.cpp
 
-# TODO: fix issue: ESC in settings will abort / quit blueprint inserter
-
 
 class EscListener(QtCore.QObject):
     '''
@@ -37,7 +35,7 @@ class EscListener(QtCore.QObject):
         del self.callback
         del self.app
 
-    def eventFilter(self, _obj: QtCore.QObject, event: QtCore.QEvent) -> bool:
+    def eventFilter(self, obj: QtCore.QObject, event: QtCore.QEvent) -> bool:
         if (
             isinstance(event, QtGui.QKeyEvent)
             # Dialogs react to KeyPress, sketcher tools react to KeyRelease.
@@ -45,12 +43,11 @@ class EscListener(QtCore.QObject):
             and event.type() == QtCore.QEvent.Type.KeyPress
             and event.key() == QtCore.Qt.Key.Key_Escape
         ):
-            # only close if main window == active window. Allows ESC on dialogs
-            if focus_on_main_window() and self.callback():
+            # ignore ESC on dialogs and settings window
+            if obj != FreeCADGui.getMainWindow().windowHandle():
+                return False
+
+            if self.callback():
                 event.accept()
                 return True
         return False
-
-
-def focus_on_main_window() -> bool:
-    return QtWidgets.QApplication.activeWindow() == FreeCADGui.getMainWindow()
