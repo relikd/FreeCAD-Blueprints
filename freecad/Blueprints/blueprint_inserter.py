@@ -92,7 +92,7 @@ class BlueprintInserter:
         # user pressed esc to exit insertion mode
         self.esc_monitor = EscListener(doc, self.on_esc)
         # self-close on exiting Sketcher Edit Mode
-        self.doc_monitor = DocObserver(on_edit_end=self.on_end_editing)
+        self.doc_monitor = DocObserver(doc, on_edit_end=self.on_end_editing)
         # add option buttons to sketcher task panel
         self.sketcher_tool = BlueprintSketcherTool(self)
         # allow user to toggle sketcher tool options with single-key hotkeys
