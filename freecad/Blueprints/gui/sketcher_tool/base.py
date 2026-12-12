@@ -95,10 +95,22 @@ def task_tool_container() -> 'QtWidgets.QWidget|None':
         # Note: the dock contains a QWidget with the same name
         # the tools are nested within both, so this is future proof
         for widget in dock.findChildren(QtWidgets.QWidget):
-            cls = str(widget.metaObject().className())
-            if cls == 'SketcherGui::TaskSketcherTool':
+            if _is_active_panel(widget):
                 return widget
     return None
+
+
+def _is_active_panel(widget: QtWidgets.QWidget) -> bool:
+    cls = str(widget.metaObject().className())
+    if cls != 'SketcherGui::TaskSketcherTool':
+        return False
+    par = widget.parentWidget()
+    while par:
+        cls = str(par.metaObject().className())
+        if cls == 'Gui::TaskView::TaskPanel':
+            return par.isVisible()
+        par = par.parentWidget()
+    return True
 
 
 def _frame(container: QtWidgets.QWidget, prop: str) -> 'QtWidgets.QFrame|None':
