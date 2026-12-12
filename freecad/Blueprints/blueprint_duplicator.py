@@ -72,6 +72,8 @@ class BlueprintDuplicator:
         if axis and self.placement:
             if is_preview:
                 dst.recompute()
+            else:
+                dst.solve()
             dst.moveGeometry(axis.origin, 1, self.placement, False)
 
         if self.allow_rotate:
