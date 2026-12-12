@@ -40,6 +40,8 @@ class SketcherTool(QtWidgets.QWidget):
             msg = 'TaskSketcherTool body not found.'
             raise QtElementNotFoundError(msg)
 
+        self.container = container
+
         # hide whatever is currently visible
         for child in body.children():
             if isinstance(child, QtWidgets.QWidget):
@@ -64,23 +66,22 @@ class SketcherTool(QtWidgets.QWidget):
 
     def _internal_cleanup(self) -> None:
         '''Hides container if all children are hidden.'''
-        if container := task_tool_container():
-            all_hidden = True
-            if body := get_body(container):
-                for child in body.children():
-                    if child == self:
-                        body.layout().removeWidget(self)
-                        self.setParent(None)
-                        self.deleteLater()
+        all_hidden = True
+        if body := get_body(self.container):
+            for child in body.children():
+                if child == self:
+                    body.layout().removeWidget(self)
+                    self.setParent(None)
+                    self.deleteLater()
 
-                    elif isinstance(child, QtWidgets.QWidget) \
-                            and not child.isHidden():
-                        # either built-in geometry tool or our own SketcherTool
-                        # (a new instance overwriting the old)
-                        all_hidden = False
-                        break
-            if all_hidden:
-                container.setHidden(True)
+                elif isinstance(child, QtWidgets.QWidget) \
+                        and not child.isHidden():
+                    # either built-in geometry tool or our own SketcherTool
+                    # (a new instance overwriting the old)
+                    all_hidden = False
+                    break
+        if all_hidden:
+            self.container.setHidden(True)
 
 
 #################################################
