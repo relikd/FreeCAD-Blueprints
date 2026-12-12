@@ -26,7 +26,7 @@ def create_blueprint(*, from_selection: bool = False) -> None:
     '''
     # skip a cycle or else `QFileDialog` will break FreeCAD (issue #33776)
     QtCore.QTimer.singleShot(0,
-        create_from_selection if from_selection else create_sketch)
+        create_from_selection if from_selection else create_from_empty)
 
 
 def create_sketch() -> 'Sketch|None':
@@ -56,6 +56,12 @@ def create_sketch() -> 'Sketch|None':
     return sketch
 
 
+def create_from_empty() -> None:
+    if not create_sketch():  # user cancelled save dialog
+        return
+    QtCore.QTimer.singleShot(0, save_after_write)
+
+
 def create_from_selection() -> None:
     '''Get currently selected geometry and copy over to new sketch.'''
     # before `create_sketch` or else, selection will be lost.
@@ -71,8 +77,15 @@ def create_from_selection() -> None:
     # - `UserSelection.geometries` guarantees a single sketch object
     geo_map = _copy_geometry(selection, new_sketch)
     _copy_constraints(selection[0].sketch, new_sketch, geo_map)
-    new_sketch.solve()
+    new_sketch.solve()  # use recompute() if need should arise
     FreeCADGui.runCommand('Std_ViewFitAll')
+    QtCore.QTimer.singleShot(0, save_after_write)
+
+
+def save_after_write() -> None:
+    '''Save currently active document.'''
+    if doc := FreeCADGui.ActiveDocument:
+        doc.save()
 
 
 #################################################
