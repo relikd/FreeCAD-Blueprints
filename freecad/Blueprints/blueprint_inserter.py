@@ -22,6 +22,7 @@ from .logic.detector import DetectedStats
 from .logic.sketcher.preview import SketchPreview
 
 if TYPE_CHECKING:
+    from FreeCADGui import _View3DInventor
     from Sketcher import SketchObject as Sketch
 
     from .blueprint_duplicator import NamedEquals
@@ -52,7 +53,7 @@ class BlueprintInserter:
         if not doc:
             msg = 'No active document'
             raise RuntimeError(msg)
-        view = doc.ActiveView
+        view: _View3DInventor = doc.ActiveView
         if not view:
             msg = 'No active view'
             raise RuntimeError(msg)
@@ -89,7 +90,7 @@ class BlueprintInserter:
         # exit if user performs another action (e.g. other geometry tool)
         self.action_monitor = ActionListener(self.on_other_action)
         # user pressed esc to exit insertion mode
-        self.esc_monitor = EscListener(self.on_esc)
+        self.esc_monitor = EscListener(doc, self.on_esc)
         # self-close on exiting Sketcher Edit Mode
         self.doc_monitor = DocObserver(on_edit_end=self.on_end_editing)
         # add option buttons to sketcher task panel

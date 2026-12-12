@@ -1,11 +1,17 @@
 '''
 Code related to triggering ESC hotkey.
 '''
-from collections.abc import Callable
+from typing import TYPE_CHECKING
 
 import FreeCADGui
 
 from ..gui.qt import QtCore, QtGui, QtWidgets
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
+
+    from FreeCADGui import Document
+
 
 # the correct way would be to use:
 #   ViewProviderSketch::activateHandler + ViewProviderSketch::keyPressed
@@ -19,12 +25,13 @@ class EscListener(QtCore.QObject):
     Return `True` to stop event propagation (aka. prevent other ESC triggers).
     '''
 
-    def __init__(self, on_esc: Callable[[], bool]):
+    def __init__(self, gui_doc: 'Document', on_esc: 'Callable[[], bool]'):
         super().__init__()
         app = QtWidgets.QApplication.instance()
         if not app:
             msg = 'Missing Qt application.'
             raise RuntimeError(msg)
+        self.doc = gui_doc
         self.app = app
         self.callback = on_esc
         app.installEventFilter(self)
@@ -43,6 +50,10 @@ class EscListener(QtCore.QObject):
             and event.type() == QtCore.QEvent.Type.KeyPress
             and event.key() == QtCore.Qt.Key.Key_Escape
         ):
+            # ignore other editing sessions (initial document must match)
+            if self.doc != FreeCADGui.ActiveDocument:
+                return False
+
             # ignore ESC on dialogs and settings window
             if obj != FreeCADGui.getMainWindow().windowHandle():
                 return False
