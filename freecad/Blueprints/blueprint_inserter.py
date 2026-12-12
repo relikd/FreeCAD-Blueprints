@@ -1,6 +1,9 @@
 '''
 Code related to the workflow of inserting a sketch (key-, mouse-events, etc.).
 '''
+import shutil
+import tempfile
+from pathlib import Path
 from typing import TYPE_CHECKING
 
 import FreeCADGui
@@ -21,8 +24,6 @@ from .logic.sketcher.preview import SketchPreview
 if TYPE_CHECKING:
     from Sketcher import SketchObject as Sketch
 
-    from FreeCAD import Document
-
     from .blueprint_duplicator import NamedEquals
 
 
@@ -31,17 +32,22 @@ _SESSIONS: list['BlueprintInserter'] = []
 
 class BlueprintInserter:
     @staticmethod
-    def current_doc() -> 'Document|None':
-        '''Get document of current session. Never close current document!.'''
-        return _SESSIONS[0].blueprint.Document if _SESSIONS else None
-
-    @staticmethod
-    def kill_previous(*, ignored: 'Document') -> None:
-        '''Kill previous session(s) but keep `ignored` document open.'''
+    def kill_previous() -> None:
+        '''Kill previous session(s).'''
         for prev in _SESSIONS:
-            prev.close(keep_open=prev.blueprint.Document == ignored)
+            prev.close()
 
     def __init__(self, current: 'Sketch', blueprint: 'Sketch'):
+        '''
+        Make sure you never call this with an actual user file.
+        `blueprint` shall always point to a temporary file.
+
+        Raises
+        ------
+        RuntimeError: If FreeCADGui is not loaded.
+        FileExistsError: If `blueprint` is a real file and not a temporary.
+        ValueError: If sketch cannot `solve()` upon load.
+        '''
         doc = FreeCADGui.ActiveDocument
         if not doc:
             msg = 'No active document'
@@ -50,6 +56,13 @@ class BlueprintInserter:
         if not view:
             msg = 'No active view'
             raise RuntimeError(msg)
+
+        # Technically not necessary, since this is no public API, but for good
+        # measure, check whether the blueprint is indeed a temporary file.
+        if not Path(blueprint.Document.FileName).resolve().relative_to(
+                Path(tempfile.gettempdir()).resolve()):
+            msg = 'Never call this method with a non-temp file!'
+            raise FileExistsError(msg)
 
         # Required for `.DoF` access in `sketcher_tool` later.
         # Not necessary for `.FullyConstrained` (if performance need arises).
@@ -87,13 +100,7 @@ class BlueprintInserter:
         self.preview = SketchPreview(view, self.current)
         self.rerender_preview()
 
-    def close(
-        self,
-        *,
-        postpone_cursor_cleanup: bool = False,
-        reopen_in_edit_mode: bool = False,
-        keep_open: bool = False,
-    ) -> None:
+    def close(self, *, postpone_cursor_cleanup: bool = False) -> None:
         _SESSIONS.remove(self)
         self.cursor_monitor.stop(cleanup_later=postpone_cursor_cleanup)
         self.click_monitor.stop()
@@ -111,15 +118,16 @@ class BlueprintInserter:
         del self.hotkeyd
         del self.sketcher_tool
         del self.preview
-        if reopen_in_edit_mode:
-            new_sketch = reloadSketch(self.blueprint, hidden=False)
-            if doc := FreeCADGui.ActiveDocument:
-                doc.setEdit(new_sketch)
-                FreeCADGui.runCommand('Std_ViewFitAll')
-        elif not keep_open:
-            FreeCAD.closeDocument(self.blueprint.Document.Name)
+        self._close_and_delete()
         del self.blueprint
         del self.current
+
+    def _close_and_delete(self) -> None:
+        '''Close document and cleanup temp file / dir.'''
+        doc = self.blueprint.Document
+        temp_dir = Path(doc.FileName).parent
+        FreeCAD.closeDocument(doc.Name)
+        shutil.rmtree(temp_dir, ignore_errors=True)
 
     def on_other_action(self) -> None:
         # keep cursor icon because by now, the new tool is already loaded

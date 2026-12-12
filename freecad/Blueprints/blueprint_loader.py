@@ -1,6 +1,8 @@
 '''
 Code related to loading a Sketch document from disk (with user interaction).
 '''
+import shutil
+from tempfile import mkdtemp
 from typing import TYPE_CHECKING
 
 import FreeCAD
@@ -15,20 +17,33 @@ if TYPE_CHECKING:
     from FreeCAD import Document
 
 
-def chooseBlueprint(prev_doc: 'Document|None') -> 'Sketch|None':
+PROP_NAME_ORIGINAL_PATH = '_blueprint_path'
+
+
+def chooseBlueprint() -> 'Sketch|None':
     '''
     Open file browser to let user choose which Sketch to load.
+    This copies the selected document to a temporary folder so you can do
+    whatever you want with it. Therefore, `doc.FileName` points to temp file.
 
     If a sketch is returned, you are responsible for closing the document.
     e.g., `FreeCAD.closeDocument(sketch.Document.Name)`
     '''
     if path := open_blueprint_browser():
-        if sketch := _loadSketchAtPath(str(path), prev_doc):
+        temp_dir = mkdtemp(prefix='freecad_blueprint_')
+        temp_file = shutil.copy(path, temp_dir)
+        if sketch := _loadSketchAtPath(temp_file):
+            # persist original document path, so we can open/edit from action
+            doc = sketch.Document
+            doc.addProperty('App::PropertyFile', PROP_NAME_ORIGINAL_PATH)
+            setattr(doc, PROP_NAME_ORIGINAL_PATH, str(path))
+            doc.save()
             return sketch
+        shutil.rmtree(temp_dir)
     return None
 
 
-def _loadSketchAtPath(path: str, prev_doc: 'Document|None') -> 'Sketch|None':
+def _loadSketchAtPath(path: str) -> 'Sketch|None':
     '''
     Identical to `_loadSketchFromDoc()` but opens Document first.
 
@@ -53,8 +68,7 @@ def _loadSketchAtPath(path: str, prev_doc: 'Document|None') -> 'Sketch|None':
     if sk := _loadSketchFromDoc(doc):
         return sk
     # if no sketch found, close doc immediatelly
-    if prev_doc != doc:  # never close doc of current session -> error
-        FreeCAD.closeDocument(doc.Name)
+    FreeCAD.closeDocument(doc.Name)
     return None
 
 
@@ -87,16 +101,13 @@ def _loadSketchFromDoc(doc: 'Document') -> 'Sketch|None':
 #
 # The root cause is likely some modified document state or a FreeCAD bug.
 # Hopefully this reload can be omitted at some point.
-def reloadSketch(sketch: 'Sketch', *, hidden: bool = True) -> 'Sketch':
+def reloadSketch(sketch: 'Sketch') -> 'Sketch':
     '''Reload sketch from disk. If `hidden`, reset focus to current doc.'''
     active_doc = FreeCAD.ActiveDocument
     sketch_name = sketch.Name
     path = sketch.Document.FileName
     FreeCAD.closeDocument(sketch.Document.Name)
-    if hidden:
-        doc = FreeCAD.openDocument(path, hidden=True, temporary=True)
-        if active_doc:
-            FreeCAD.setActiveDocument(active_doc.Name)  # restore Focus
-    else:
-        doc = FreeCAD.openDocument(path)  # keep focus on new document
+    doc = FreeCAD.openDocument(path, hidden=True, temporary=True)
+    if active_doc:
+        FreeCAD.setActiveDocument(active_doc.Name)  # restore Focus
     return doc.getObject(sketch_name)  # type: ignore[return-value, arg-type]
