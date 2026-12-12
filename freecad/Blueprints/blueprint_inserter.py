@@ -79,6 +79,7 @@ class BlueprintInserter:
 
         _SESSIONS.append(self)
 
+        self.doc = doc
         self.current = current
         self.blueprint = blueprint
         self.prev_state: NamedEquals = {}
@@ -132,7 +133,8 @@ class BlueprintInserter:
 
     def on_other_action(self) -> None:
         # keep cursor icon because by now, the new tool is already loaded
-        self.close(postpone_cursor_cleanup=True)
+        if self.doc == FreeCADGui.ActiveDocument:
+            self.close(postpone_cursor_cleanup=True)
 
     def on_esc(self) -> bool:
         '''Dialog exited by pressing ESC key.'''
