@@ -51,8 +51,8 @@ class BlueprintSketcherTool(SketcherTool):
             '(performs the same action as the original Sketcher Tool).')
         rotation.setIcon(
             Icon.freecad('tools/Sketcher_RemoveAxesAlignment.svg'))
-
         self.rotation = rotation
+        rotation.setEnabled(src.GeometryCount > 0)
 
         equal_named = QtWidgets.QCheckBox('Create equal-constraints (J)')
         equal_named.setToolTip(
@@ -85,6 +85,12 @@ class BlueprintSketcherTool(SketcherTool):
             row.on_change = inserter.rerender_preview
 
         layout = QtWidgets.QVBoxLayout(self)
+        if not src.GeometryCount:
+            # we could also prevent the loading altogether, but this way, users
+            # can still "Reveal in Finder" and "Edit in FreeCAD"
+            lbl = QtWidgets.QLabel('Blueprint does not contain any geometry.')
+            lbl.setStyleSheet('color: #F80; font-weight: bold;')
+            layout.addWidget(lbl)
         if form.rowCount() > 0:
             layout.addLayout(form)
             layout.addSpacerItem(QtWidgets.QSpacerItem(0, 12))
