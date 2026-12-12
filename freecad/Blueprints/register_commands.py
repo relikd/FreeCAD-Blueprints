@@ -57,7 +57,7 @@ class BlueprintsInsert:
 
 
 def getActiveSketchInEditMode() -> 'Sketch|None':
-    edit_doc = FreeCADGui.editDocument()
+    edit_doc = FreeCADGui.ActiveDocument
     if not edit_doc:
         return None
     edit = edit_doc.getInEdit()
