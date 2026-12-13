@@ -7,4 +7,4 @@ ifneq ($(XML_VERSION),$(TOML_VERSION))
 	@echo Versions inconsistent $(XML_VERSION) != $(TOML_VERSION)
 	@false
 endif
-	git archive main --format zip --output "Blueprints-v$(VERSION).zip"
+	git archive HEAD --format zip --output "Blueprints-v$(XML_VERSION).zip"
