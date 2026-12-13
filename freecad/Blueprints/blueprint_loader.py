@@ -2,6 +2,7 @@
 Code related to loading a Sketch document from disk (with user interaction).
 '''
 import shutil
+from pathlib import Path
 from tempfile import mkdtemp
 from typing import TYPE_CHECKING
 
@@ -30,9 +31,17 @@ def chooseBlueprint() -> 'Sketch|None':
     e.g., `FreeCAD.closeDocument(sketch.Document)`
     '''
     if path := open_blueprint_browser():
-        temp_dir = mkdtemp(prefix='freecad_blueprint_')
-        temp_file = shutil.copy(path, temp_dir)
-        if sketch := _loadSketchAtPath(temp_file):
+        temp_dir = Path(mkdtemp(prefix='freecad_blueprint_'))
+        # There is an issue if you try to re-open the same blueprint twice.
+        # Apparently, FreeCAD somehow / somewhere caches opened documents and
+        # this is triggered on identical filenames. The second open throws
+        # an exception that the property below is "already defined".
+        # Even though we use randomly generated temp paths.
+        # Interestingly enough, there CAN be other docs with the same name.
+        # As a workaround, lets ensure each filename is unique to begin with.
+        unique_name = f'{temp_dir.name}-{path.name}'
+        temp_file = shutil.copy(path, Path(temp_dir) / unique_name)
+        if sketch := _loadSketchAtPath(str(temp_file)):
             # persist original document path, so we can open/edit from action
             doc = sketch.Document
             doc.addProperty('App::PropertyFile', PROP_NAME_ORIGINAL_PATH)
