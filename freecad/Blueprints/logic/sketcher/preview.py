@@ -24,7 +24,7 @@ class SketchPreview:
     ):
         self.view = view
         self.sketch = sketch
-        self.pt = FreeCAD.Vector()
+        self.pt = FreeCAD.Vector(self.view.getPoint(view.getCursorPos()))
         self._start_render(None)  # before callback
         self.callback_id = self.view.addEventCallback(
             'SoLocation2Event', self.on_mouse_event,
