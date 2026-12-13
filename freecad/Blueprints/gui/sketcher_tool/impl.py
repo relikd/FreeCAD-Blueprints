@@ -1,12 +1,10 @@
 from dataclasses import dataclass
-from pathlib import Path
 from typing import TYPE_CHECKING
 
 import FreeCADGui
 
 import FreeCAD
 
-from ...blueprint_loader import PROP_NAME_ORIGINAL_PATH
 from ...logic.expressions import ExprReplacer, make_form_fields
 from ..qt import ElidedButton, Icon, OpenFileLocationAction, QtWidgets
 from .base import SketcherTool
@@ -30,17 +28,17 @@ class BlueprintSketcherTool(SketcherTool):
         super().__init__()
         self.inserter = inserter
         src, dst = inserter.blueprint, inserter.current
-        self.path = Path(getattr(src.Document, PROP_NAME_ORIGINAL_PATH))
+        path = inserter.og_path
 
         # blueprint source file info
         if src.Name != src.Label:
-            shortname = f'{src.Label} ({self.path.name})'
+            shortname = f'{src.Label} ({path.name})'
         else:
-            shortname = self.path.name
+            shortname = path.name
         file_combo = ElidedButton(shortname)
-        file_combo.setToolTip(str(self.path))
+        file_combo.setToolTip(str(path))
         file_combo_menu = QtWidgets.QMenu(file_combo)
-        OpenFileLocationAction(self.path).add_to(file_combo_menu)
+        OpenFileLocationAction(path).add_to(file_combo_menu)
         file_combo_menu.addAction('Edit in FreeCAD', self.on_edit_sketch)
         file_combo.setMenu(file_combo_menu)
 
@@ -144,7 +142,7 @@ class BlueprintSketcherTool(SketcherTool):
         if not sketch_name:
             return  # should never happen
         # TODO: reload updated blueprint after editing
-        doc = FreeCAD.openDocument(str(self.path))
+        doc = FreeCAD.openDocument(str(self.inserter.og_path))
         if sketch := doc.getObject(sketch_name):
             if doc := FreeCADGui.ActiveDocument:
                 doc.setEdit(sketch)
