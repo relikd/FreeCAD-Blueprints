@@ -47,7 +47,7 @@ class BlueprintsInsert:
             return
 
         if blueprint := chooseBlueprint():
-            BlueprintInserter.kill_previous()
+            BlueprintInserter.kill_previous(current_sketch)
             # cancel any current geometry or constraint tool
             FreeCADGui.runCommand('Sketcher_StopOperation', 0)
             try:
