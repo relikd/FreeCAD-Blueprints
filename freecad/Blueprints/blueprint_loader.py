@@ -28,7 +28,7 @@ def chooseBlueprint() -> 'Sketch|None':
     whatever you want with it. Therefore, `doc.FileName` points to temp file.
 
     If a sketch is returned, you are responsible for closing the document.
-    e.g., `FreeCAD.closeDocument(sketch.Document)`
+    e.g., `FreeCAD.closeDocument(sketch.Document.Name)`
     '''
     if path := open_blueprint_browser():
         temp_dir = Path(mkdtemp(prefix='freecad_blueprint_'))
@@ -57,7 +57,7 @@ def _loadSketchAtPath(path: str) -> 'Sketch|None':
     Identical to `_loadSketchFromDoc()` but opens Document first.
 
     If a sketch is returned, you are responsible for closing the document.
-    e.g., `FreeCAD.closeDocument(sketch.Document)`
+    e.g., `FreeCAD.closeDocument(sketch.Document.Name)`
     '''
     cur_doc = FreeCAD.ActiveDocument
     if not cur_doc:
@@ -77,7 +77,7 @@ def _loadSketchAtPath(path: str) -> 'Sketch|None':
     if sk := _loadSketchFromDoc(doc):
         return sk
     # if no sketch found, close doc immediatelly
-    FreeCAD.closeDocument(doc)
+    FreeCAD.closeDocument(doc.Name)
     return None
 
 
