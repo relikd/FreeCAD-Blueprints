@@ -146,4 +146,3 @@ class BlueprintSketcherTool(SketcherTool):
         if sketch := doc.getObject(sketch_name):
             if doc := FreeCADGui.ActiveDocument:
                 doc.setEdit(sketch)
-                FreeCADGui.runCommand('Std_ViewFitAll')
