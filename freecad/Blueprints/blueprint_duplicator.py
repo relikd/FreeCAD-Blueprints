@@ -61,7 +61,10 @@ class BlueprintDuplicator:
 
         # check if sketch contains references on any of the axes
         # override original axis (if necessary) to allow translation
-        axis = _create_artificial_axis(dst, self.placement, self.detected.axis)
+        if self.constrain_to is not None and self.constrain_to.is_origin():
+            axis = None
+        else:
+            axis = _artificial_axis(dst, self.placement, self.detected.axis)
 
         # after (potential) artificial axis but before copying geometry!
         shifter = IdShifter(dst, axis, self.named_equals, self.should_equals)
@@ -101,7 +104,7 @@ class ArtificialAxis(NamedTuple):
     origin: int
 
 
-def _create_artificial_axis(
+def _artificial_axis(
     sketch: 'Sketch', to_pos: 'Vector|None', axis: 'ReferencedAxis',
 ) -> 'ArtificialAxis|None':
     '''
