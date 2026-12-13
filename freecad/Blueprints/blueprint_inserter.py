@@ -19,6 +19,7 @@ from .events.mouse_click_listener import MouseClickListener, UserSelection
 from .events.mouse_cursor_listener import MouseCursorListener
 from .gui.sketcher_tool import BlueprintSketcherTool
 from .logic.detector import DetectedStats
+from .logic.sketcher.georef import GeoRef
 from .logic.sketcher.preview import SketchPreview
 
 if TYPE_CHECKING:
@@ -181,7 +182,7 @@ class BlueprintInserter:
         from .blueprint_duplicator import BlueprintDuplicator  # noqa: PLC0415
         options = self.sketcher_tool.get_preview_state()
         duplicator = BlueprintDuplicator(
-            FreeCAD.Vector(), None,
+            FreeCAD.Vector(), GeoRef.origin(),
             allow_rotate=False,
             should_equals=False,
             named_equals={},

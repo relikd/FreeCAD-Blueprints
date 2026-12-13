@@ -54,3 +54,11 @@ class GeoRef(NamedTuple):
     def M(geoid: int) -> 'GeoRef':
         '''Mid point [X, 3].'''
         return GeoRef(geoid, PointPos.mid)
+
+    @staticmethod
+    def origin() -> 'GeoRef':
+        return GeoRef(GeoId.RtPnt, PointPos.start)
+
+    def is_origin(self) -> bool:
+        '''Test if point is equal to origin.'''
+        return self.geoid == GeoId.RtPnt and self.pos == PointPos.start
