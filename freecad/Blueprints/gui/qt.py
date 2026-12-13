@@ -65,7 +65,7 @@ class OpenFileLocationAction(QtGui.QAction):
         self.callback = path_fn
         self.triggered.connect(self._open_in_fm)
 
-    def addTo(self, parent: 'QtWidgets.QWidget') -> None:
+    def add_to(self, parent: 'QtWidgets.QWidget') -> None:
         '''Add action and set parent.'''
         # Sadly, `addAction` alone does not set parent.
         # And without a parent, the action does not trigger.
@@ -110,11 +110,11 @@ class SyncedCheckbox(QtWidgets.QCheckBox):
 
     def __init__(self, label: str, *, pref: str):
         super().__init__(label)
-        self.setChecked(Settings.getBool(pref))
+        self.setChecked(Settings.get_bool(pref))
 
         def fn(new_state: QtCore.Qt.CheckState) -> None:
             flag = new_state == QtCore.Qt.CheckState.Checked
-            Settings.setBool(pref, flag)
+            Settings.set_bool(pref, flag)
             self.on_change.emit(flag)
 
         self.checkStateChanged.connect(fn)
@@ -208,7 +208,7 @@ class DirChooser(QtWidgets.QWidget):
 
         txt.textEdited.connect(self.install_path_completer)
         txt.editingFinished.connect(self.changed)
-        btn.clicked.connect(self._selectDirectory)
+        btn.clicked.connect(self._select_directory)
 
         if btn_reveal:
             btn_open = QtWidgets.QToolButton()
@@ -227,7 +227,7 @@ class DirChooser(QtWidgets.QWidget):
     def on_open_in_fm(self) -> None:
         open_in_file_manager(Path(self.value))
 
-    def _selectDirectory(self) -> None:
+    def _select_directory(self) -> None:
         ans = QtWidgets.QFileDialog.getExistingDirectory(self, dir=self.value)
         if ans:
             self.txt.setText(ans)

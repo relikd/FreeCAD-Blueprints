@@ -109,13 +109,13 @@ class ListFilter(QtCore.QSortFilterProxyModel):
         # self.setFilterCaseSensitivity(
         #     QtCore.Qt.CaseSensitivity.CaseInsensitive)
 
-    def setOptions(self, *, desc: bool) -> None:
+    def set_options(self, *, desc: bool) -> None:
         self.incl_desc = desc
         if self.query:
             self.invalidateFilter()
             self.filtered.emit()
 
-    def setQuery(self, query: str) -> None:
+    def set_query(self, query: str) -> None:
         self.query = query.casefold()
         self.setFilterFixedString(query)
         self.filtered.emit()

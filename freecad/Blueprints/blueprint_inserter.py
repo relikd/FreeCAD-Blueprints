@@ -10,7 +10,7 @@ import FreeCADGui
 
 import FreeCAD
 
-from .blueprint_loader import reloadSketch
+from .blueprint_loader import reload_sketch
 from .events.action_listener import ActionListener
 from .events.doc_observer import DocObserver
 from .events.esc_listener import EscListener
@@ -165,7 +165,7 @@ class BlueprintInserter:
         this_doc = self.current.Document
         this_doc.openTransaction('Insert Blueprint (Sketch)')
         try:
-            duplicator.copyTo(self.current, src=self.blueprint)
+            duplicator.copy_to(self.current, src=self.blueprint)
             this_doc.commitTransaction()
         except Exception:
             this_doc.abortTransaction()
@@ -174,7 +174,7 @@ class BlueprintInserter:
 
         FreeCADGui.Selection.clearSelection()
         # TODO: Try to get rid of this. See note in definition.
-        self.blueprint = reloadSketch(self.blueprint)
+        self.blueprint = reload_sketch(self.blueprint)
 
     def rerender_preview(self) -> None:
         '''Create temporary document and paste blueprint for rendering.'''
@@ -193,9 +193,9 @@ class BlueprintInserter:
         preview = doc.addObject('Sketcher::SketchObject', 'Preview')
         preview.Placement = self.current.Placement
 
-        duplicator.copyTo(preview, src=self.blueprint)
+        duplicator.copy_to(preview, src=self.blueprint)
 
         self.preview.render(preview)
         FreeCAD.closeDocument(doc.Name)
         # same as above, or else the first copy of multi-copy will loose expr
-        self.blueprint = reloadSketch(self.blueprint)
+        self.blueprint = reload_sketch(self.blueprint)

@@ -21,10 +21,10 @@ class PreferencesPage(QtWidgets.QWidget):
         layout.addStretch()
 
     def saveSettings(self) -> None:
-        Settings.setString('UserCollectionDir', self.root_dir.value)
+        Settings.set_string('UserCollectionDir', self.root_dir.value)
 
     def loadSettings(self) -> None:
-        self.root_dir.setValue(str(Settings.databaseDir()))
+        self.root_dir.setValue(str(Settings.database_dir()))
 
     # def changeEvent(self, event: QtCore.QEvent) -> None:
     #     pass

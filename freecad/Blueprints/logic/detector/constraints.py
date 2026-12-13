@@ -19,7 +19,7 @@ def _validate(sketch: 'Sketch') -> None:
     ------
     ValueError: on prohibited constraints
     '''
-    if Constr.any(sketch.Constraints, GeoId.isExt):
+    if Constr.any(sketch.Constraints, GeoId.is_ext):
         msg = 'Blueprints cannot have references on external geometry.'
         raise ValueError(msg)
 

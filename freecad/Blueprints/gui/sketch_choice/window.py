@@ -14,7 +14,7 @@ class Window(QtWidgets.QDialog):
         super().__init__()
 
         self.setWindowTitle('Select item')
-        self.resize(*Settings.getWinSize('SketchChoice', (650, 450)))
+        self.resize(*Settings.get_win_size('SketchChoice', (650, 450)))
 
         # Search
         search_bar = SearchBar(self, 'Search ...')
@@ -38,19 +38,19 @@ class Window(QtWidgets.QDialog):
         layout.addWidget(buttons)
 
         # interconnections
-        search_bar.textChanged.connect(list_view.filter.setQuery)
+        search_bar.textChanged.connect(list_view.filter.set_query)
         search_bar.on_up_down.connect(self.on_up_down)
-        chk.on_change.connect(lambda x: list_view.filter.setOptions(desc=x))
+        chk.on_change.connect(lambda x: list_view.filter.set_options(desc=x))
         list_view.doubleClicked.connect(self.accept)
         list_view.validated.connect(btn_ok.setEnabled)
         self.finished.connect(self.save_settings)
 
         # initial state
-        list_view.filter.setOptions(desc=chk.isChecked())
+        list_view.filter.set_options(desc=chk.isChecked())
 
     def save_settings(self, _: int) -> None:
         '''Persist window size in settings.'''
-        Settings.setWinSize('SketchChoice', self)
+        Settings.set_win_size('SketchChoice', self)
 
     def on_up_down(self, up: bool) -> None:  # noqa: FBT001
         '''React to up-down arrow keys.'''

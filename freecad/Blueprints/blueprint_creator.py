@@ -37,7 +37,7 @@ def create_sketch() -> 'Sketch|None':
     path, _ = QtWidgets.QFileDialog.getSaveFileName(
         FreeCADGui.getMainWindow(),
         caption='Save Blueprint',
-        dir=str(Settings.databaseDir() / 'Untitled.FCStd'),
+        dir=str(Settings.database_dir() / 'Untitled.FCStd'),
         filter='FreeCAD document (*.FCStd)',
     )
     if not path:
@@ -100,7 +100,7 @@ def _copy_geometry(sel: list['GeoSelection'], dst: 'Sketch') -> dict[int, int]:
         if gid not in uniq:
             uniq.add(gid)
             old_geo_ids.append(gid)
-            if GeoId.isExt(gid):
+            if GeoId.is_ext(gid):
                 geo_objs.append(sk.ExternalGeo[-gid - 1])
             else:
                 geo_objs.append(sk.Geometry[gid])

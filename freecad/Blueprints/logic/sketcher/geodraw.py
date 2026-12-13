@@ -11,7 +11,7 @@ if TYPE_CHECKING:
     from Part import Geometry
 
 
-def moveTo(pos: 'Vector|None', geo: 'Geometry') -> 'Geometry':
+def move_to(pos: 'Vector|None', geo: 'Geometry') -> 'Geometry':
     '''Move geometry and return it (allows chaining).'''
     if pos:
         geo.translate(pos)

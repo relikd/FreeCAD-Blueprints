@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING, NamedTuple
 
 from .helper.notify import Notify
 from .logic.sketcher.constraints import Constr
-from .logic.sketcher.geodraw import Draw, moveTo
+from .logic.sketcher.geodraw import Draw, move_to
 from .logic.sketcher.georef import GeoId, GeoRef, PointPos
 
 if TYPE_CHECKING:
@@ -40,7 +40,7 @@ class BlueprintDuplicator:
         Dictionary with `{original-name: first-copy-name}` (or empty).
         If provided, subsequent copies will create equals-constraints on the
         first copy (named constraints only). Parameter is populated with new
-        entries during processing. Store and reuse the result after `copyTo`.
+        entries during processing. Store and reuse the result after `copy_to`.
     '''
 
     placement: 'Vector|None'
@@ -51,7 +51,7 @@ class BlueprintDuplicator:
     external_expressions: 'ExprReplacer'
     detected: 'DetectedStats'
 
-    def copyTo(self, dst: 'Sketch', *, src: 'Sketch') -> None:
+    def copy_to(self, dst: 'Sketch', *, src: 'Sketch') -> None:
         '''Copy a sketch from one document to another.'''
         is_preview = self.external_expressions.preview
 
@@ -61,7 +61,7 @@ class BlueprintDuplicator:
 
         # check if sketch contains references on any of the axes
         # override original axis (if necessary) to allow translation
-        axis = _createArtificialAxis(dst, self.placement, self.detected.axis)
+        axis = _create_artificial_axis(dst, self.placement, self.detected.axis)
 
         # after (potential) artificial axis but before copying geometry!
         shifter = IdShifter(dst, axis, self.named_equals, self.should_equals)
@@ -101,7 +101,7 @@ class ArtificialAxis(NamedTuple):
     origin: int
 
 
-def _createArtificialAxis(
+def _create_artificial_axis(
     sketch: 'Sketch', to_pos: 'Vector|None', axis: 'ReferencedAxis',
 ) -> 'ArtificialAxis|None':
     '''
@@ -113,7 +113,7 @@ def _createArtificialAxis(
 
     def fn(geo: 'Geometry') -> int:
         # all are created as construction geometry ("True")
-        return sketch.addGeometry(moveTo(to_pos, geo), True)
+        return sketch.addGeometry(move_to(to_pos, geo), True)
 
     if not axis.h and not axis.v:
         return ArtificialAxis(GeoId.VAxis, GeoId.HAxis, fn(Draw.point(0, 0)))
@@ -261,7 +261,7 @@ rx_expr = re.compile(r'Constraints\[([0-9]+)\]|\.Constraints\.([a-zA-Z_]\w*)')
 def _copy_geometry(src: 'Sketch', dst: 'Sketch', to_pos: 'Vector|None') -> None:
     '''Duplicate geometry. Translate geometry by `to_pos` vector.'''
     if to_pos:
-        dst.addGeometry([moveTo(to_pos, geo) for geo in src.Geometry])
+        dst.addGeometry([move_to(to_pos, geo) for geo in src.Geometry])
     else:
         dst.addGeometry(src.Geometry)  # else, copy whole list verbatim
 

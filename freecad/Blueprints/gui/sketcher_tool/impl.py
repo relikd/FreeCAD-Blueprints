@@ -40,7 +40,7 @@ class BlueprintSketcherTool(SketcherTool):
         file_combo = ElidedButton(shortname)
         file_combo.setToolTip(str(self.path))
         file_combo_menu = QtWidgets.QMenu(file_combo)
-        OpenFileLocationAction(self.path).addTo(file_combo_menu)
+        OpenFileLocationAction(self.path).add_to(file_combo_menu)
         file_combo_menu.addAction('Edit in FreeCAD', self.on_edit_sketch)
         file_combo.setMenu(file_combo_menu)
 
