@@ -1,16 +1,18 @@
 '''
 Code related to the workflow of inserting a sketch (key-, mouse-events, etc.).
 '''
-import shutil
-import tempfile
-from pathlib import Path
 from typing import TYPE_CHECKING
 
 import FreeCADGui
 
 import FreeCAD
 
-from .blueprint_loader import reload_sketch
+from .blueprint_loader import (
+    close_and_cleanup,
+    get_orig_path,
+    is_temp,
+    reload_sketch,
+)
 from .events.action_listener import ActionListener
 from .events.doc_observer import DocObserver
 from .events.esc_listener import EscListener
@@ -60,11 +62,10 @@ class BlueprintInserter:
             msg = 'No active view'
             raise RuntimeError(msg)
 
-        # Technically not necessary, since this is no public API, but for good
+        # Technically not necessary, since this is private API, but for good
         # measure, check whether the blueprint is indeed a temporary file.
-        if not Path(blueprint.Document.FileName).resolve().relative_to(
-                Path(tempfile.gettempdir()).resolve()):
-            msg = 'Never call this method with a non-temp file!'
+        if not is_temp(blueprint):
+            msg = 'Never call this method on a non-temp file!'
             raise FileExistsError(msg)
 
         # Required for `.DoF` access in `sketcher_tool` later.
@@ -81,6 +82,7 @@ class BlueprintInserter:
 
         _SESSIONS.append(self)
 
+        self.og_path = get_orig_path(blueprint)
         self.doc = doc
         self.current = current
         self.blueprint = blueprint
@@ -122,16 +124,9 @@ class BlueprintInserter:
         del self.hotkeyd
         del self.sketcher_tool
         del self.preview
-        self._close_and_delete()
+        close_and_cleanup(self.blueprint)
         del self.blueprint
         del self.current
-
-    def _close_and_delete(self) -> None:
-        '''Close document and cleanup temp file / dir.'''
-        doc = self.blueprint.Document
-        temp_dir = Path(doc.FileName).parent
-        FreeCAD.closeDocument(doc.Name)
-        shutil.rmtree(temp_dir, ignore_errors=True)
 
     def on_other_action(self) -> None:
         # keep cursor icon because by now, the new tool is already loaded
