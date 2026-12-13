@@ -128,7 +128,7 @@ class BlueprintInserter:
         '''Close document and cleanup temp file / dir.'''
         doc = self.blueprint.Document
         temp_dir = Path(doc.FileName).parent
-        FreeCAD.closeDocument(doc.Name)
+        FreeCAD.closeDocument(doc)
         shutil.rmtree(temp_dir, ignore_errors=True)
 
     def on_other_action(self) -> None:
@@ -195,6 +195,6 @@ class BlueprintInserter:
         duplicator.copyTo(preview, src=self.blueprint)
 
         self.preview.render(preview)
-        FreeCAD.closeDocument(doc.Name)
+        FreeCAD.closeDocument(doc)
         # same as above, or else the first copy of multi-copy will loose expr
         self.blueprint = reloadSketch(self.blueprint)
