@@ -28,78 +28,42 @@ class BlueprintSketcherTool(SketcherTool):
         super().__init__()
         self.inserter = inserter
         src, dst = inserter.blueprint, inserter.current
-        path = inserter.og_path
-
-        # blueprint source file info
-        if src.Name != src.Label:
-            shortname = f'{src.Label} ({path.name})'
-        else:
-            shortname = path.name
-        file_combo = ElidedButton(shortname)
-        file_combo.setToolTip(str(path))
-        file_combo_menu = QtWidgets.QMenu(file_combo)
-        OpenFileLocationAction(path).add_to(file_combo_menu)
-        file_combo_menu.addAction('Edit in FreeCAD', self.on_edit_sketch)
-        file_combo.setMenu(file_combo_menu)
-
-        fileinfo = QtWidgets.QHBoxLayout()
-        fileinfo.addWidget(QtWidgets.QLabel(f'Source ({src.DoF} DoF):'))
-        fileinfo.addWidget(file_combo, 1)  # use full width
-
-        # insert options
-        rotation = QtWidgets.QCheckBox('Remove Axes Alignment (U)')
-        rotation.setToolTip(
-            'Allow rotation of object after insert.\n'
-            'This may not always behave as expected.\n'
-            '(performs the same action as the original Sketcher Tool).')
-        rotation.setIcon(
-            Icon.freecad('tools/Sketcher_RemoveAxesAlignment.svg'))
-        self.rotation = rotation
-        rotation.setEnabled(src.GeometryCount > 0)
-
-        equal_named = QtWidgets.QCheckBox('Create equal-constraints (J)')
-        equal_named.setToolTip(
-            'Treat all named constraints as equal.\n'
-            'Newly inserted copies will depend on the previous copy.')
-        # Icon.freecad('constraints/Constraint_EqualLength.svg'))
-        equal_named.setIcon(Icon.res('tool-equal-named.svg'))
-        self.equal_named = equal_named
-        if not inserter.detected.constraints.has_named:
-            equal_named.setEnabled(False)
-            equal_named.setToolTip(
-                'Disabled: Blueprint does not contain any named constraints.')
-
-        eval_expr = QtWidgets.QCheckBox('Evaluate expressions (M)')
-        eval_expr.setToolTip(
-            'Replace all expressions with static values.\n'
-            'User-provided expressions are not affected.\n'
-            'This improves performance (less computations) but reduces '
-            'editability.')
-        eval_expr.setIcon(Icon.freecad('bound-expression-unset.svg'))
-        self.eval_expr = eval_expr
-        if not inserter.detected.constraints.has_expr:
-            eval_expr.setEnabled(False)
-            eval_expr.setToolTip(
-                'Disabled: Blueprint does not contain any expressions.')
-
-        form, self.expr_fields = make_form_fields(inserter.detected.expr, dst)
-        # update preview on field change
-        for row in self.expr_fields:
-            row.on_change = inserter.rerender_preview
 
         layout = QtWidgets.QVBoxLayout(self)
+
+        # show warning on bad blueprint
+
         if not src.GeometryCount:
             # we could also prevent the loading altogether, but this way, users
             # can still "Reveal in Finder" and "Edit in FreeCAD"
             lbl = QtWidgets.QLabel('Blueprint does not contain any geometry.')
             lbl.setStyleSheet('color: #F80; font-weight: bold;')
             layout.addWidget(lbl)
+
+        # generate dynamic form fields
+
+        form, self.expr_fields = make_form_fields(inserter.detected.expr, dst)
+        for row in self.expr_fields:
+            # update preview on field change
+            row.on_change = inserter.rerender_preview
         if form.rowCount() > 0:
             layout.addLayout(form)
             layout.addSpacerItem(QtWidgets.QSpacerItem(0, 12))
-        layout.addWidget(eval_expr)
-        layout.addWidget(equal_named)
-        layout.addWidget(rotation)
+
+        # insert options
+
+        detect_cons = inserter.detected.constraints
+        self.eval_expr = _ui_chk_evaluate('M', enabled=detect_cons.has_expr)
+        self.equal_named = _ui_chk_equalize('J', enabled=detect_cons.has_named)
+        self.rotation = _ui_chk_rotatable('U', enabled=src.GeometryCount > 0)
+
+        layout.addWidget(self.eval_expr)
+        layout.addWidget(self.equal_named)
+        layout.addWidget(self.rotation)
+
+        # blueprint source file info
+
+        fileinfo = self._ui_file_info()
         layout.addLayout(fileinfo)
 
     def stop(self) -> None:
@@ -146,3 +110,77 @@ class BlueprintSketcherTool(SketcherTool):
         if sketch := doc.getObject(sketch_name):
             if doc := FreeCADGui.ActiveDocument:
                 doc.setEdit(sketch)
+
+    #################################################
+    # File info
+    #################################################
+
+    def _ui_file_info(self) -> QtWidgets.QHBoxLayout:
+        path = self.inserter.og_path
+        src = self.inserter.blueprint
+        if src.Name != src.Label:
+            shortname = f'{src.Label} ({path.name})'
+        else:
+            shortname = path.name
+
+        combo_button = ElidedButton(shortname)
+        combo_button.setToolTip(str(path))
+
+        menu = QtWidgets.QMenu(combo_button)
+        OpenFileLocationAction(path).add_to(menu)
+        menu.addAction('Edit in FreeCAD', self.on_edit_sketch)
+        # TODO: add "reload file" action
+        combo_button.setMenu(menu)
+
+        # wrap in a labeled box
+        box = QtWidgets.QHBoxLayout()
+        box.addWidget(QtWidgets.QLabel(f'Source ({src.DoF} DoF):'))
+        box.addWidget(combo_button, 1)  # use full width
+        return box
+
+
+#################################################
+# Checkboxes
+#################################################
+
+def _ui_chk_evaluate(hotkey: str, *, enabled: bool) -> QtWidgets.QCheckBox:
+    label = 'Evaluate expressions'
+    rv = QtWidgets.QCheckBox(f'{label} ({hotkey})' if hotkey else label)
+    rv.setToolTip(
+        'Replace all expressions with static values.\n'
+        'User-provided expressions are not affected.\n'
+        'This improves performance (less computations) but reduces '
+        'editability.')
+    rv.setIcon(Icon.freecad('bound-expression-unset.svg'))
+    if not enabled:
+        rv.setEnabled(False)
+        rv.setToolTip(
+            'Disabled: Blueprint does not contain any expressions.')
+    return rv
+
+
+def _ui_chk_equalize(hotkey: str, *, enabled: bool) -> QtWidgets.QCheckBox:
+    label = 'Create equal-constraints'
+    rv = QtWidgets.QCheckBox(f'{label} ({hotkey})' if hotkey else label)
+    rv.setToolTip(
+        'Treat all named constraints as equal.\n'
+        'Newly inserted copies will depend on the previous copy.')
+    # Icon.freecad('constraints/Constraint_EqualLength.svg'))
+    rv.setIcon(Icon.res('tool-equal-named.svg'))
+    if not enabled:
+        rv.setEnabled(False)
+        rv.setToolTip(
+            'Disabled: Blueprint does not contain any named constraints.')
+    return rv
+
+
+def _ui_chk_rotatable(hotkey: str, *, enabled: bool) -> QtWidgets.QCheckBox:
+    label = 'Remove Axes Alignment'
+    rv = QtWidgets.QCheckBox(f'{label} ({hotkey})' if hotkey else label)
+    rv.setToolTip(
+        'Allow rotation of object after insert.\n'
+        'This may not always behave as expected.\n'
+        '(performs the same action as the original Sketcher Tool).')
+    rv.setIcon(Icon.freecad('tools/Sketcher_RemoveAxesAlignment.svg'))
+    rv.setEnabled(enabled)
+    return rv
