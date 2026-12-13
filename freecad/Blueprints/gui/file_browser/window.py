@@ -13,7 +13,7 @@ class FileBrowser(QtWidgets.QDialog):
         self.custom_opened: Path | None = None
 
         self.setWindowTitle('Choose Blueprint')
-        self.resize(*Settings.getWinSize('FileBrowser', (400, 550)))
+        self.resize(*Settings.get_win_size('FileBrowser', (400, 550)))
 
         # Search bar
         search_bar = SearchBar(self, 'Search ...')
@@ -24,7 +24,7 @@ class FileBrowser(QtWidgets.QDialog):
 
         # Right-click context menu
         tree.setContextMenuPolicy(QtCore.Qt.ContextMenuPolicy.ActionsContextMenu)
-        OpenFileLocationAction(self.on_open_fm).addTo(tree)
+        OpenFileLocationAction(self.on_open_fm).add_to(tree)
 
         # Buttons
         buttons = Buttons(self)
@@ -53,7 +53,7 @@ class FileBrowser(QtWidgets.QDialog):
 
     def save_settings(self, _: int) -> None:
         '''Persist window size in settings.'''
-        Settings.setWinSize('FileBrowser', self)
+        Settings.set_win_size('FileBrowser', self)
 
     def on_up_down(self, up: bool) -> None:  # noqa: FBT001
         '''React to up-down arrow keys.'''
@@ -87,7 +87,7 @@ class FileBrowser(QtWidgets.QDialog):
 
 
 def open_blueprint_browser() -> 'Path|None':
-    root = Settings.databaseDir()
+    root = Settings.database_dir()
     if not root.exists():
         # copy bundled examples
         install_examples(root)

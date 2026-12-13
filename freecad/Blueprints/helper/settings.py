@@ -15,32 +15,32 @@ if TYPE_CHECKING:
 
 class Settings:
     @staticmethod
-    def databaseDir() -> Path:
+    def database_dir() -> Path:
         '''User configured `UserCollectionDir` or fallback to default dir.'''
-        if custom := Settings.getString('UserCollectionDir'):
+        if custom := Settings.get_string('UserCollectionDir'):
             return Path(custom)
         return default_database_dir()
 
     #################################################
 
     @staticmethod
-    def getBool(key: str) -> bool:
+    def get_bool(key: str) -> bool:
         return _cfg().GetBool(key, False)
 
     @staticmethod
-    def setBool(key: str, flag: bool) -> None:  # noqa: FBT001
+    def set_bool(key: str, flag: bool) -> None:  # noqa: FBT001
         return _cfg().SetBool(key, flag)
 
     @staticmethod
-    def getString(key: str) -> str:
+    def get_string(key: str) -> str:
         return _cfg().GetString(key, '')
 
     @staticmethod
-    def setString(key: str, value: str) -> None:
+    def set_string(key: str, value: str) -> None:
         return _cfg().SetString(key, value)
 
     @staticmethod
-    def getWinSize(name: str, fallback: tuple[int, int]) -> tuple[int, int]:
+    def get_win_size(name: str, fallback: tuple[int, int]) -> tuple[int, int]:
         '''Min size: `(100, 100)`.'''
         parts = _cfg().GetString('winSize_' + name, '').split('x')
         if len(parts) == 2:  # noqa: PLR2004
@@ -53,7 +53,7 @@ class Settings:
         return fallback
 
     @staticmethod
-    def setWinSize(name: str, win: 'QtWidgets.QDialog') -> None:
+    def set_win_size(name: str, win: 'QtWidgets.QDialog') -> None:
         _cfg().SetString('winSize_' + name, f'{win.width()}x{win.height()}')
 
     class General:
@@ -88,11 +88,11 @@ class Settings:
 
     class Sketcher:
         @staticmethod
-        def edgeWidth() -> int:
+        def edge_width() -> int:
             return _cfg('Mod/Sketcher/View').GetInt('EdgeWidth', 2)
 
         @staticmethod
-        def edgePattern() -> int:
+        def edge_pattern() -> int:
             return _cfg('Mod/Sketcher/View').GetInt('EdgePattern', 0xFFFF)
 
 

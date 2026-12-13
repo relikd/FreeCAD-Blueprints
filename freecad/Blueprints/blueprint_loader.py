@@ -21,7 +21,7 @@ if TYPE_CHECKING:
 PROP_NAME_ORIGINAL_PATH = '_blueprint_path'
 
 
-def chooseBlueprint() -> 'Sketch|None':
+def choose_blueprint() -> 'Sketch|None':
     '''
     Open file browser to let user choose which Sketch to load.
     This copies the selected document to a temporary folder so you can do
@@ -41,7 +41,7 @@ def chooseBlueprint() -> 'Sketch|None':
         # As a workaround, lets ensure each filename is unique to begin with.
         unique_name = f'{temp_dir.name}-{path.name}'
         temp_file = shutil.copy(path, Path(temp_dir) / unique_name)
-        if sketch := _loadSketchAtPath(str(temp_file)):
+        if sketch := _load_sketch_at_path(str(temp_file)):
             # persist original document path, so we can open/edit from action
             doc = sketch.Document
             doc.addProperty('App::PropertyFile', PROP_NAME_ORIGINAL_PATH)
@@ -52,9 +52,9 @@ def chooseBlueprint() -> 'Sketch|None':
     return None
 
 
-def _loadSketchAtPath(path: str) -> 'Sketch|None':
+def _load_sketch_at_path(path: str) -> 'Sketch|None':
     '''
-    Identical to `_loadSketchFromDoc()` but opens Document first.
+    Identical to `_load_sketch_from_doc()` but opens Document first.
 
     If a sketch is returned, you are responsible for closing the document.
     e.g., `FreeCAD.closeDocument(sketch.Document.Name)`
@@ -74,14 +74,14 @@ def _loadSketchAtPath(path: str) -> 'Sketch|None':
     doc = FreeCAD.openDocument(path, hidden=True, temporary=True)
     # revert focus to original document (prevents a nasty crash in Sketcher)
     FreeCAD.setActiveDocument(cur_doc_name)
-    if sk := _loadSketchFromDoc(doc):
+    if sk := _load_sketch_from_doc(doc):
         return sk
     # if no sketch found, close doc immediatelly
     FreeCAD.closeDocument(doc.Name)
     return None
 
 
-def _loadSketchFromDoc(doc: 'Document') -> 'Sketch|None':
+def _load_sketch_from_doc(doc: 'Document') -> 'Sketch|None':
     '''Filter document by Sketch-type and ask user which one to load.'''
     sks: list[Sketch] = [x for x in doc.Objects  # type: ignore[misc]
                          if x.isDerivedFrom('Sketcher::SketchObject')]
@@ -110,7 +110,7 @@ def _loadSketchFromDoc(doc: 'Document') -> 'Sketch|None':
 #
 # The root cause is likely some modified document state or a FreeCAD bug.
 # Hopefully this reload can be omitted at some point.
-def reloadSketch(sketch: 'Sketch') -> 'Sketch':
+def reload_sketch(sketch: 'Sketch') -> 'Sketch':
     '''Reload sketch from disk. If `hidden`, reset focus to current doc.'''
     active_doc = FreeCAD.ActiveDocument
     sketch_name = sketch.Name

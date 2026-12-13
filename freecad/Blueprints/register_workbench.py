@@ -7,7 +7,7 @@ import FreeCADGui
 
 
 # see https://github.com/FreeCAD/Addon-Academy/blob/2c2e7a97f2094752eafb6b67848b4238ce461e42/Source/Demos/New-Toolbar/Source/freecad/Calvinball/Manipulator.py#L25-L33
-def isSketcher() -> bool:
+def is_sketcher() -> bool:
     # `FreeCADGui.activeWorkbench().name()` cannot be used here, see above
     active = FreeCADGui.activeWorkbench()
     for name, handler in FreeCADGui.listWorkbenches().items():
@@ -23,7 +23,7 @@ class PseudoWorkbench:
     TOOLBAR_NAME: Final = 'Sketcher Blueprints'
 
     def modifyMenuBar(self) -> list[dict[str, str]]:
-        if isSketcher():
+        if is_sketcher():
             from .register_commands import MENU_NAME  # noqa: PLC0415
             return [
                 {'menuItem': 'Geometries', 'append': MENU_NAME},
@@ -31,7 +31,7 @@ class PseudoWorkbench:
         return []
 
     def modifyToolBars(self) -> list[dict[str, str]]:
-        if isSketcher():
+        if is_sketcher():
             from .register_commands import CMD_NAME  # noqa: PLC0415
             from .register_global import recompute_visibility  # noqa: PLC0415
             recompute_visibility()

@@ -37,7 +37,7 @@ class TreeView(QtWidgets.QTreeView):
         # save current selection, then apply filter
         prev_sel = self.selectedIndexes()
         sel = self.filter.mapToSource(prev_sel[0]) if prev_sel else None
-        self.filter.setQuery(text)
+        self.filter.set_query(text)
         if sel:
             sel = self.filter.mapFromSource(sel)
             if not sel.isValid():
@@ -129,7 +129,7 @@ class TreeFilter(QtCore.QSortFilterProxyModel):
         self.setFilterCaseSensitivity(
             QtCore.Qt.CaseSensitivity.CaseInsensitive)
 
-    def setQuery(self, query: str) -> None:
+    def set_query(self, query: str) -> None:
         self.setFilterFixedString(query)
 
     def get_node(self, index: 'QIndex') -> Node:

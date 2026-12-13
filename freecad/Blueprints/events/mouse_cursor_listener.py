@@ -20,7 +20,7 @@ class MouseCursorListener(QtCore.QObject):
         self.view: QtWidgets.QGraphicsView = view.graphicsView()
         self.view.installEventFilter(self)
         self.cursor = Icon.blueprint_cursor()
-        self._reApplyCursor()
+        self._apply_cursor()
 
     def stop(self, *, cleanup_later: bool) -> None:
         '''Single use! Cleanup event listener.'''
@@ -43,10 +43,10 @@ class MouseCursorListener(QtCore.QObject):
     def eventFilter(self, _obj: QtCore.QObject, event: QtCore.QEvent) -> bool:
         if event.type() == QtCore.QEvent.Type.CursorChange \
                 and self.is_default_cursor:
-            QtCore.QTimer.singleShot(0, self._reApplyCursor)
+            QtCore.QTimer.singleShot(0, self._apply_cursor)
         return False
 
-    def _reApplyCursor(self) -> None:
+    def _apply_cursor(self) -> None:
         self.view.setCursor(self.cursor)
 
 

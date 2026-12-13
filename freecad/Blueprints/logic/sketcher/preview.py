@@ -97,8 +97,8 @@ def _render_sketch(sketch: 'Sketch|None') \
         group.addChild(color)
 
         draw_style = coin.SoDrawStyle()
-        draw_style.lineWidth = Settings.Sketcher.edgeWidth()
-        draw_style.linePattern = Settings.Sketcher.edgePattern()
+        draw_style.lineWidth = Settings.Sketcher.edge_width()
+        draw_style.linePattern = Settings.Sketcher.edge_pattern()
         group.addChild(draw_style)
 
         coordinates = coin.SoCoordinate3()

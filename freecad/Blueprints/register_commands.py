@@ -28,25 +28,25 @@ class BlueprintsInsert:
 
     def IsActive(self) -> bool:
         '''Only active during Sketch editing.'''
-        return getActiveSketchInEditMode() is not None
+        return get_active_sketch_in_edit_mode() is not None
 
     def Activated(self) -> None:
         '''Open sketch from another file.'''
         from .blueprint_inserter import BlueprintInserter  # noqa: PLC0415
-        from .blueprint_loader import chooseBlueprint  # noqa: PLC0415
+        from .blueprint_loader import choose_blueprint  # noqa: PLC0415
         from .helper.notify import Notify  # noqa: PLC0415
         this_doc = FreeCAD.ActiveDocument
         if not this_doc:
             Notify.err('No Active Document', 'No active document found.')
             return
 
-        current_sketch = getActiveSketchInEditMode()
+        current_sketch = get_active_sketch_in_edit_mode()
         if not current_sketch:
             Notify.err('No Active Sketch',
                        'Open a sketch in edit mode, then try again.')
             return
 
-        if blueprint := chooseBlueprint():
+        if blueprint := choose_blueprint():
             BlueprintInserter.kill_previous(current_sketch)
             # cancel any current geometry or constraint tool
             FreeCADGui.runCommand('Sketcher_StopOperation', 0)
@@ -56,7 +56,7 @@ class BlueprintsInsert:
                 Notify.warn('Error loading blueprint', str(e))
 
 
-def getActiveSketchInEditMode() -> 'Sketch|None':
+def get_active_sketch_in_edit_mode() -> 'Sketch|None':
     edit_doc = FreeCADGui.ActiveDocument
     if not edit_doc:
         return None
@@ -88,7 +88,7 @@ class BlueprintsOpenLibrary:
     def Activated(self) -> None:
         from .helper.settings import Settings  # noqa: PLC0415
         from .helper.utils import open_in_file_manager  # noqa: PLC0415
-        open_in_file_manager(Settings.databaseDir())
+        open_in_file_manager(Settings.database_dir())
 
 
 FreeCADGui.addCommand('Blueprints_OpenLibrary', BlueprintsOpenLibrary())

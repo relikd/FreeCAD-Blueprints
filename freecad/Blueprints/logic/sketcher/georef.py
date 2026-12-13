@@ -16,12 +16,12 @@ class GeoId:
     Undef = -2000
 
     @staticmethod
-    def isAxis(val: int) -> bool:
+    def is_axis(val: int) -> bool:
         '''Return `True` if `HAxis` or `VAxis`.'''
         return val in {GeoId.HAxis, GeoId.VAxis}
 
     @staticmethod
-    def isExt(val: int) -> bool:
+    def is_ext(val: int) -> bool:
         '''Return `True` if `-3 >= val > -2000`.'''
         return GeoId.RefExt >= val > GeoId.Undef
 
