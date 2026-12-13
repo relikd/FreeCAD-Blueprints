@@ -105,7 +105,6 @@ class BlueprintSketcherTool(SketcherTool):
         sketch_name = self.inserter.blueprint.Name
         if not sketch_name:
             return  # should never happen
-        # TODO: reload updated blueprint after editing
         doc = FreeCAD.openDocument(str(self.inserter.og_path))
         if sketch := doc.getObject(sketch_name):
             if doc := FreeCADGui.ActiveDocument:
@@ -129,7 +128,7 @@ class BlueprintSketcherTool(SketcherTool):
         menu = QtWidgets.QMenu(combo_button)
         OpenFileLocationAction(path).add_to(menu)
         menu.addAction('Edit in FreeCAD', self.on_edit_sketch)
-        # TODO: add "reload file" action
+        menu.addAction('Reload from disk', self.inserter.reload_from_disk)
         combo_button.setMenu(menu)
 
         # wrap in a labeled box

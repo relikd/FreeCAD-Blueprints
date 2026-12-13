@@ -106,6 +106,20 @@ class BlueprintInserter:
         self.preview = SketchPreview(view, self.current)
         self.rerender_preview()
 
+    def reload_from_disk(self) -> None:
+        if updated_sketch := reload_sketch(self.blueprint, original=True):
+            # overwrite selected components instead of rebuilding everything
+            self.detected = DetectedStats(updated_sketch)
+            self.blueprint = updated_sketch
+            self.prev_state: NamedEquals = {}
+            # Sketcher tool needs rebuild. Update dependents.
+            # We could replace only parts of the tool, but
+            # that is more complex than rebuilding it from scratch.
+            self.sketcher_tool.close()
+            self.sketcher_tool = BlueprintSketcherTool(self)
+            self.hotkeyd.callback = self.sketcher_tool.on_hotkey
+            self.rerender_preview()
+
     def close(self, *, postpone_cursor_cleanup: bool = False) -> None:
         _SESSIONS.remove(self)
         self.cursor_monitor.stop(cleanup_later=postpone_cursor_cleanup)
