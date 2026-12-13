@@ -33,10 +33,11 @@ _SESSIONS: list['BlueprintInserter'] = []
 
 class BlueprintInserter:
     @staticmethod
-    def kill_previous() -> None:
+    def kill_previous(where_current: 'Sketch') -> None:
         '''Kill previous session(s).'''
         for prev in _SESSIONS:
-            prev.close()
+            if prev.current == where_current:
+                prev.close()
 
     def __init__(self, current: 'Sketch', blueprint: 'Sketch'):
         '''

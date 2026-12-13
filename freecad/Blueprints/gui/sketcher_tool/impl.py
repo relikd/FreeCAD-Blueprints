@@ -143,9 +143,7 @@ class BlueprintSketcherTool(SketcherTool):
         sketch_name = self.inserter.blueprint.Name
         if not sketch_name:
             return  # should never happen
-        # TODO: Keep open while editing the original template file.
-        #       But that requires support for running multiple instances.
-        self.inserter.close()
+        # TODO: reload updated blueprint after editing
         doc = FreeCAD.openDocument(str(self.path))
         if sketch := doc.getObject(sketch_name):
             if doc := FreeCADGui.ActiveDocument:
